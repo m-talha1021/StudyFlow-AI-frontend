@@ -9016,8 +9016,14 @@ body {
   color: var(--sf-ink);
 }
 
+/* ROUND 81: the gray band behind the "OR" divider is gone — the row itself
+   is transparent; the 1px lines carry the border color instead, so the
+   divider still reads as line — OR — line. */
 .divider {
-  border-color: var(--sf-border);
+  background: transparent;
+}
+.divider::before,
+.divider::after {
   background: var(--sf-border);
 }
 
@@ -12492,6 +12498,14 @@ html[data-theme="dark"] .transcription-heading p {
 }
 html[data-theme="dark"] .transcription-formats {
   color: #94a3b8 !important;
+}
+/* ROUND 81: the "OR" divider text was #71717a — only 2.14:1 against the old
+   gray band and ~3.0:1 against the dark card once the band is gone. In dark
+   mode only it now uses the muted token (#94a3b8, ~5.7:1 vs #1e293b); light
+   mode keeps #71717a (~4.8:1 vs white). Size/position unchanged. */
+html[data-theme="dark"] .divider {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
 }
 html[data-theme="dark"] .mode {
   background: #1e293b !important;
