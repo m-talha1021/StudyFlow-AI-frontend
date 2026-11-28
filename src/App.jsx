@@ -967,9 +967,10 @@ const FEATURE_DETAILS = [
     title: "Convert files",
     tagline: "Convert files to other formats",
     lines: [
-      "Convert PDFs, Word files, slides and images into text you can study from.",
-      "Files are converted right in your browser — nothing is uploaded for conversion.",
-      "The extracted text feeds straight into summaries, quizzes and flashcards.",
+      "Convert files between formats — PDF to Word, Word to PDF, images to PDF, and PDF to images.",
+      "Everything happens right in your browser — nothing is uploaded for conversion.",
+      "PDF to Word keeps the text editable, and scanned pages are read with OCR.",
+      "PDF to Image saves every page as a PNG, packed into one ZIP file.",
       "Drag and drop works too.",
     ],
   },
