@@ -131,7 +131,7 @@ export function PrivacyPolicyPage({ onBack }) {
   return (
     <LegalPage title="Privacy Policy" updated="26 November 2026" onBack={onBack}>
       <p>
-        StudyQue (“we”, “the app”) helps you turn your study material —
+        StudyQue (“we”, “the website/app”) helps you turn your study material —
         notes, documents, images, and lecture recordings — into summaries,
         explanations, quizzes, flashcards, tests, and an AI study assistant.
         This policy explains what data we collect, why we collect it, and
@@ -153,8 +153,8 @@ export function PrivacyPolicyPage({ onBack }) {
         calls you made, so we can show your progress and enforce the daily
         limits of your plan. If analytics is enabled, we also collect
         anonymous, aggregated usage statistics (for example, which features
-        are used most) to improve the app.</p>
-      <p><strong>Feedback.</strong> If you send feedback through the app, we
+        are used most) to improve the website/app.</p>
+      <p><strong>Feedback.</strong> If you send feedback through the website/app, we
         receive the message you wrote, the feedback type you selected, and
         your display name.</p>
       <p><strong>Cookies.</strong> We use a small local cookie/local-storage
@@ -190,7 +190,7 @@ export function PrivacyPolicyPage({ onBack }) {
       </p>
       <h2>5. Deleting your account and data</h2>
       <p>
-        You can permanently delete your account from inside the app:
+        You can permanently delete your account from inside the website/app:
         go to <strong>Settings → Delete account</strong> and confirm. This
         deletes your profile, your study history, and your generated results
         from our database, and then deletes your sign-in account. This cannot
@@ -201,24 +201,24 @@ export function PrivacyPolicyPage({ onBack }) {
       <p>
         You can update your display name in Settings, change your password
         from the login screen, and delete your account as described above.
-        You may also decline cookies; the app will still work.
+        You may also decline cookies; the website/app will still work.
       </p>
       <h2>7. Children</h2>
       <p>
         StudyQue is intended for students aged 13 and over. If you are
-        under 13, please only use the app with a parent or guardian’s
+        under 13, please only use the website/app with a parent or guardian’s
         permission.
       </p>
       <h2>8. Changes to this policy</h2>
       <p>
         If we change this policy in a meaningful way, we will update the
-        “Last updated” date above. Continued use of the app after a change
+        “Last updated” date above. Continued use of the website/app after a change
         means you accept the updated policy.
       </p>
       <h2>9. Contact</h2>
       <p>
         Questions about this policy or your data can be sent through the
-        in-app Feedback form (choose “General feedback”).
+        in-app/website Feedback form (choose “General feedback”).
       </p>
     </LegalPage>
   );
@@ -229,28 +229,28 @@ export function TermsOfServicePage({ onBack }) {
     <LegalPage title="Terms of Service" updated="26 November 2026" onBack={onBack}>
       <p>
         These Terms of Service (“Terms”) govern your use of StudyQue.
-        By creating an account or using the app, you agree to these Terms.
-        If you do not agree, please do not use the app.
+        By creating an account or using the website/app, you agree to these Terms.
+        If you do not agree, please do not use the website/app.
       </p>
       <h2>1. What StudyQue does</h2>
       <p>
         StudyQue turns your study material into summaries, explanations,
         quizzes, flashcards, tests, oral exams, and an AI chat assistant,
         and can transcribe lecture recordings into text. Features may change
-        over time as we improve the app.
+        over time as we improve the website/app.
       </p>
       <h2>2. Your account</h2>
       <p>
         You are responsible for keeping your sign-in details safe and for
         everything done under your account. You must provide an email address
-        you own and verify it before using the app. You must be at least 13
-        years old, or use the app with a parent or guardian’s permission.
+        you own and verify it before using the website/app. You must be at least 13
+        years old, or use the website/app with a parent or guardian’s permission.
         We may suspend or close accounts that break these Terms.
       </p>
       <h2>3. Acceptable use</h2>
       <p>
-        You agree to use the app only for lawful study purposes. You must
-        not: upload material you do not have the right to use; use the app
+        You agree to use the website/app only for lawful study purposes. You must
+        not: upload material you do not have the right to use; use the website/app
         to cheat in a way your institution forbids (for example, submitting
         AI-generated work as your own where that is against your
         institution’s rules); try to access other users’ data; abuse, overload,
@@ -262,7 +262,7 @@ export function TermsOfServicePage({ onBack }) {
       <h2>4. Your content</h2>
       <p>
         You keep ownership of the study material you upload or paste. By
-        using the app, you give us permission to process that material only
+        using the website/app, you give us permission to process that material only
         to provide the features you request (including sending it to the AI
         providers described in our Privacy Policy) and to store the results
         in your private history. We do not claim ownership of your material
@@ -273,7 +273,7 @@ export function TermsOfServicePage({ onBack }) {
         StudyQue is currently free to use. The Free plan includes daily
         limits (5 AI calls and 20 transcription minutes per day). A paid
         Pro plan with higher limits is planned and will be announced in the
-        app when it becomes available; no payment is collected today. Limits
+        website/app when it becomes available; no payment is collected today. Limits
         may change as the service grows, and we will show the current limits
         on the Plans page.
       </p>
@@ -295,7 +295,7 @@ export function TermsOfServicePage({ onBack }) {
       <h2>8. Changes to these Terms</h2>
       <p>
         We may update these Terms from time to time. The “Last updated” date
-        above will change, and continued use of the app after an update means
+        above will change, and continued use of the website/app after an update means
         you accept the new Terms.
       </p>
       <h2>9. Governing law</h2>
