@@ -2,6 +2,8 @@ import {
   useEffect,
   useRef,
   useState,
+  lazy,
+  Suspense,
 } from "react";
 
 import {
@@ -20,9 +22,9 @@ import {
 import { auth, db } from "./firebase";
 import { LOGO_PNG_DATA_URI } from "./logoPng.js";
 import { AGENT_ICON_DATA_URI } from "./agentIcon.js";
-import MindMap, { mindmapToText } from "./MindMap.jsx";
+import { mindmapToText } from "./mindmapText.js";
 import { detectAIText, aiDetectionReportAsText, remainingAIDetectorChecks, recordAIDetectorCheck, AI_DETECTOR_DAILY_LIMIT } from "./plagiarism.js";
-import { StudyPlannerPage } from "./Planner.jsx";
+import { getPlanId, SAMPLE_LECTURE_TEXT } from "./planUtils.js";
 import { DashboardAnalytics } from "./Analytics.jsx";
 
 import {
@@ -38,15 +40,39 @@ import {
 
 import "./App.css";
 import "./Transcribing.css";
-import {
-  SAMPLE_LECTURE_TEXT,
-  getPlanId,
-  PrivacyPolicyPage,
-  TermsOfServicePage,
-  PlansPage,
-  SettingsPage,
-  OnboardingModal,
-} from "./phase2.jsx";
+
+// ROUND 84 — code-split the first-load bundle. The sections below are only
+// rendered on demand (a sub-view, the Planner, or after a mind map is
+// generated), so they load as separate chunks the first time they are
+// needed instead of shipping in the 1 MB main bundle. The tiny values
+// (getPlanId, SAMPLE_LECTURE_TEXT) live in planUtils.js so the lazy
+// modules stay out of the first paint entirely.
+const MindMap = lazy(() => import("./MindMap.jsx"));
+const StudyPlannerPage = lazy(() =>
+  import("./Planner.jsx").then((m) => ({ default: m.StudyPlannerPage }))
+);
+const PlansPage = lazy(() =>
+  import("./phase2.jsx").then((m) => ({ default: m.PlansPage }))
+);
+const SettingsPage = lazy(() =>
+  import("./phase2.jsx").then((m) => ({ default: m.SettingsPage }))
+);
+const PrivacyPolicyPage = lazy(() =>
+  import("./phase2.jsx").then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+const TermsOfServicePage = lazy(() =>
+  import("./phase2.jsx").then((m) => ({ default: m.TermsOfServicePage }))
+);
+const OnboardingModal = lazy(() =>
+  import("./phase2.jsx").then((m) => ({ default: m.OnboardingModal }))
+);
+
+// Minimal fallback while a lazy chunk loads (first visit to a sub-view).
+function LazyPageFallback() {
+  return (
+    <div style={{ padding: "48px 24px", textAlign: "center" }}>Loading…</div>
+  );
+}
 
 // ========================================================
 // BACKEND API
@@ -4801,7 +4827,9 @@ function App() {
     if (authView === "privacy") {
       return (
         <div className="auth-shell">
-          <PrivacyPolicyPage onBack={() => openPublicPage("welcome")} />
+          <Suspense fallback={<LazyPageFallback />}>
+            <PrivacyPolicyPage onBack={() => openPublicPage("welcome")} />
+          </Suspense>
           <CookieConsent onPrivacy={() => openPublicPage("privacy")} />
         </div>
       );
@@ -4810,7 +4838,9 @@ function App() {
     if (authView === "terms") {
       return (
         <div className="auth-shell">
-          <TermsOfServicePage onBack={() => openPublicPage("welcome")} />
+          <Suspense fallback={<LazyPageFallback />}>
+            <TermsOfServicePage onBack={() => openPublicPage("welcome")} />
+          </Suspense>
           <CookieConsent onPrivacy={() => openPublicPage("privacy")} />
         </div>
       );
@@ -4822,7 +4852,9 @@ function App() {
     if (authView === "plans") {
       return (
         <div className="auth-shell">
-          <PlansPage currentPlan={null} onBack={() => openPublicPage("welcome")} backLabel="Back" />
+          <Suspense fallback={<LazyPageFallback />}>
+            <PlansPage currentPlan={null} onBack={() => openPublicPage("welcome")} backLabel="Back" />
+          </Suspense>
           <CookieConsent onPrivacy={() => openPublicPage("privacy")} />
         </div>
       );
@@ -5208,28 +5240,38 @@ function App() {
         </header>
 
         {appView === "plans" && (
-          <PlansPage currentPlan={userPlan} onBack={goBackToApp} />
+          <Suspense fallback={<LazyPageFallback />}>
+            <PlansPage currentPlan={userPlan} onBack={goBackToApp} />
+          </Suspense>
         )}
         {appView === "settings" && (
-          <SettingsPage
-            user={user}
-            currentPlan={userPlan}
-            onBack={goBackToApp}
-            onViewPlans={() => setAppView("plans")}
-            onSignOut={handleLogout}
-            onAccountDeleted={handleAccountDeleted}
-            theme={theme}
-            onThemeChange={setTheme}
-          />
+          <Suspense fallback={<LazyPageFallback />}>
+            <SettingsPage
+              user={user}
+              currentPlan={userPlan}
+              onBack={goBackToApp}
+              onViewPlans={() => setAppView("plans")}
+              onSignOut={handleLogout}
+              onAccountDeleted={handleAccountDeleted}
+              theme={theme}
+              onThemeChange={setTheme}
+            />
+          </Suspense>
         )}
         {appView === "planner" && (
-          <StudyPlannerPage user={user} onBack={goBackToApp} />
+          <Suspense fallback={<LazyPageFallback />}>
+            <StudyPlannerPage user={user} onBack={goBackToApp} />
+          </Suspense>
         )}
         {appView === "privacy" && (
-          <PrivacyPolicyPage onBack={goBackToApp} />
+          <Suspense fallback={<LazyPageFallback />}>
+            <PrivacyPolicyPage onBack={goBackToApp} />
+          </Suspense>
         )}
         {appView === "terms" && (
-          <TermsOfServicePage onBack={goBackToApp} />
+          <Suspense fallback={<LazyPageFallback />}>
+            <TermsOfServicePage onBack={goBackToApp} />
+          </Suspense>
         )}
 
         <CookieConsent onPrivacy={() => setAppView("privacy")} />
@@ -5496,10 +5538,12 @@ function App() {
       )}
 
       {showOnboarding && (
-        <OnboardingModal
-          onLoadSample={loadSampleLecture}
-          onSkip={dismissOnboarding}
-        />
+        <Suspense fallback={null}>
+          <OnboardingModal
+            onLoadSample={loadSampleLecture}
+            onSkip={dismissOnboarding}
+          />
+        </Suspense>
       )}
 
       <section
@@ -7199,7 +7243,9 @@ function App() {
               </div>
             </div>
 
-            <MindMap ref={mindmapDownloadRef} tree={mindmap} />
+            <Suspense fallback={<LazyPageFallback />}>
+              <MindMap ref={mindmapDownloadRef} tree={mindmap} />
+            </Suspense>
 
           </section>
         )}
