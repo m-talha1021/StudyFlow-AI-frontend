@@ -1781,7 +1781,7 @@ footer h3 {
 ============================================================ */
 
 .app-nav-links button {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .logout-button {
@@ -2521,7 +2521,7 @@ html {
   padding: 9px 13px;
   border-radius: 11px;
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -2663,7 +2663,7 @@ html {
     width: 100%;
     min-height: 46px;
     text-align: left;
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .app-navbar .mobile-account-block {
@@ -7550,7 +7550,7 @@ textarea.transcription-output {
     flex: 0 1 auto;
     min-width: 0;
     padding: 9px clamp(7px, 0.9vw, 13px);
-    font-size: clamp(11px, 1vw, 13px);
+    font-size: 16px;
     white-space: nowrap;
   }
 

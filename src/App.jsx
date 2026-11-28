@@ -5338,7 +5338,7 @@ function App() {
               window.scrollTo({ top: 0 });
             }}
           >
-            Planner
+            Study Planner
           </button>
 
           <button
