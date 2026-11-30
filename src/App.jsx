@@ -5,21 +5,9 @@ import {
   lazy,
   Suspense,
 } from "react";
+import { getFirebase } from "./firebase";
 
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  sendPasswordResetEmail,
-  signOut,
-  onAuthStateChanged,
-  updateProfile,
-  sendEmailVerification,
-  getIdToken,
-  GoogleAuthProvider,
-  signInWithPopup,
-} from "firebase/auth";
 
-import { auth, db } from "./firebase";
 import { LOGO_PNG_DATA_URI } from "./logoPng.js";
 import { AGENT_ICON_DATA_URI } from "./agentIcon.js";
 import { mindmapToText } from "./mindmapText.js";
@@ -27,16 +15,6 @@ import { detectAIText, aiDetectionReportAsText, remainingAIDetectorChecks, recor
 import { getPlanId, SAMPLE_LECTURE_TEXT } from "./planUtils.js";
 import { DashboardAnalytics } from "./Analytics.jsx";
 
-import {
-  doc,
-  setDoc,
-  getDoc,
-  increment,
-  serverTimestamp,
-  addDoc,
-  collection,
-  getDocs,
-} from "firebase/firestore";
 
 import "./App.css";
 import "./Transcribing.css";
@@ -86,25 +64,30 @@ const API_BASE_URL =
 // API HELPER
 // ========================================================
 
+// Auth contract with the backend: every backend call carries the
+// signed-in user's Firebase ID token as a Bearer token. If nobody is
+// signed in (or the token cannot be read), do NOT crash — send the
+// request without a token and let the backend answer 401, which is
+// turned into a friendly "please sign in" message below.
+const fetchIdToken = async () => {
+  const fb = await getFirebase();
+  try {
+    const currentUser = fb.auth?.currentUser;
+    if (currentUser) {
+      return await fb.getIdToken(currentUser);
+    }
+  } catch {
+    return null;
+  }
+  return null;
+};
+
 const apiRequest = async (endpoint, options = {}) => {
   const isFormData =
     typeof FormData !== "undefined" &&
     options.body instanceof FormData;
 
-  // Auth contract with the backend: every backend call carries the
-  // signed-in user's Firebase ID token as a Bearer token. If nobody is
-  // signed in (or the token cannot be read), do NOT crash — send the
-  // request without a token and let the backend answer 401, which is
-  // turned into a friendly "please sign in" message below.
-  let authToken = null;
-  try {
-    const currentUser = auth?.currentUser;
-    if (currentUser) {
-      authToken = await getIdToken(currentUser);
-    }
-  } catch {
-    authToken = null;
-  }
+  const authToken = await fetchIdToken();
 
   let response;
 
@@ -190,6 +173,181 @@ const apiRequest = async (endpoint, options = {}) => {
   }
 
   return data;
+};
+
+// Stream a server-sent-events response (currently
+// /api/generate-stream) and render tokens progressively. Returns the
+// same shape as apiRequest ({success, result, language, provider,
+// model}) once the done event arrives, so callers keep their existing
+// result handling.
+//
+// Fallback contract: if the stream cannot START (network error, a
+// non-SSE answer, or an empty stream) the thrown error has
+// `canFallback = true` and the caller should retry the same call
+// non-streaming. Once the first token has arrived (`streamStarted`),
+// the error is final — the partial text stays on screen and the
+// caller surfaces the error instead of retrying (retrying would
+// spend a second quota unit for the same generation).
+const apiRequestStream = async (endpoint, options = {}, callbacks = {}) => {
+  const authToken = await fetchIdToken();
+  const { onToken, onRestart } = callbacks;
+
+  let response;
+  try {
+    response = await fetch(
+      `${API_BASE_URL}${endpoint}`,
+      {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {}),
+          ...(authToken
+            ? { Authorization: `Bearer ${authToken}` }
+            : {}),
+          Accept: "text/event-stream",
+        },
+      }
+    );
+  } catch (error) {
+    if (error?.name === "AbortError" || options.signal?.aborted) {
+      throw new DOMException("The request was cancelled.", "AbortError");
+    }
+    const fallbackError = new Error(
+      "Could not reach the server. Check your internet connection and try again."
+    );
+    fallbackError.canFallback = true;
+    throw fallbackError;
+  }
+
+  const contentType = response.headers.get("content-type") || "";
+  if (!response.ok || !contentType.includes("text/event-stream")) {
+    // A JSON error answer (401/429/500) is definitive — surface it the
+    // same way apiRequest does. Anything else (e.g. a 404 from a stale
+    // deploy) falls back to the non-streaming endpoint.
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+    if (data && typeof data === "object") {
+      if (response.status === 429) {
+        const quotaError = new Error(
+          "You've reached today's Free plan limit. Upgrade Plan!"
+        );
+        quotaError.quotaExceeded = true;
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("studyflow:quota-exceeded"));
+        }
+        throw quotaError;
+      }
+      if (response.status === 401) {
+        throw new Error(
+          "Please sign in to continue. Your session may have expired — sign in again and try once more."
+        );
+      }
+      if (!response.ok || data.success === false) {
+        const baseMessage =
+          data.error ||
+          data.message ||
+          `Request failed with status ${response.status}.`;
+        throw new Error(
+          data.details ? `${baseMessage} (${data.details})` : baseMessage
+        );
+      }
+    }
+    const fallbackError = new Error(
+      `Server returned an invalid response (${response.status}).`
+    );
+    fallbackError.canFallback = true;
+    throw fallbackError;
+  }
+
+  // The stream is live. Read SSE `data:` lines; a line can split
+  // across network chunks, so buffer until each newline.
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let fullText = "";
+  let streamStarted = false;
+  let done = null;
+  try {
+    for (;;) {
+      const { value, done: readerDone } = await reader.read();
+      if (readerDone) break;
+      buffer += decoder.decode(value, { stream: true });
+      let newlineIndex;
+      while ((newlineIndex = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, newlineIndex).trim();
+        buffer = buffer.slice(newlineIndex + 1);
+        if (!line.startsWith("data:")) continue;
+        let event;
+        try {
+          event = JSON.parse(line.slice(5).trim());
+        } catch {
+          continue;
+        }
+        if (event.type === "token" && typeof event.text === "string") {
+          streamStarted = true;
+          fullText += event.text;
+          onToken?.(event.text);
+        } else if (event.type === "restart") {
+          fullText = "";
+          onRestart?.();
+        } else if (event.type === "done") {
+          done = event;
+        } else if (event.type === "error") {
+          const streamError = new Error(
+            event.message || "Could not generate the result."
+          );
+          streamError.streamStarted = streamStarted;
+          throw streamError;
+        }
+      }
+    }
+  } catch (error) {
+    if (error?.name === "AbortError" || options.signal?.aborted) {
+      throw new DOMException("The request was cancelled.", "AbortError");
+    }
+    if (error && typeof error === "object") {
+      if (error.streamStarted === undefined) {
+        error.streamStarted = streamStarted;
+      }
+      if (error.canFallback === undefined) {
+        error.canFallback = !error.streamStarted;
+      }
+      throw error;
+    }
+    const streamError = new Error(
+      error?.message || "Could not generate the result."
+    );
+    streamError.streamStarted = streamStarted;
+    streamError.canFallback = !streamStarted;
+    throw streamError;
+  } finally {
+    try {
+      reader.cancel();
+    } catch {
+      // Already closed.
+    }
+  }
+
+  if (!done) {
+    // The stream ended without a done event. If nothing arrived, the
+    // non-streaming endpoint may still work — let the caller fall back.
+    const streamError = new Error("The AI did not generate a result.");
+    streamError.streamStarted = streamStarted;
+    streamError.canFallback = !streamStarted;
+    throw streamError;
+  }
+
+  return {
+    success: true,
+    result: fullText,
+    language: done.language || "english",
+    provider: done.provider,
+    model: done.model,
+  };
 };
 
 // ========================================================
@@ -1777,23 +1935,41 @@ function App() {
   // FIREBASE SESSION LISTENER
   // ========================================================
 
+  // ROUND 94 — the Firebase SDK loads lazily (see firebase.js), so the
+  // session listener waits for it. While it loads, the "Loading StudyQue..."
+  // screen stays up; if the SDK cannot load at all (offline), the welcome
+  // page still renders instead of hanging on the loading screen.
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser);
-      setAuthChecked(true);
+    let unsubscribe = null;
+    let cancelled = false;
+    getFirebase()
+      .then((fb) => {
+        if (cancelled) return;
+        unsubscribe = fb.onAuthStateChanged(fb.auth, (firebaseUser) => {
+          setUser(firebaseUser);
+          setAuthChecked(true);
 
-      if (firebaseUser?.emailVerified) {
-        const nextQuote = pickMotivationalQuote(previousQuoteRef.current);
-        previousQuoteRef.current = nextQuote;
-        setMotivationalQuote(nextQuote);
-        setAuthView("app");
-      } else if (firebaseUser) {
-        // Do not grant app access until the email address is verified.
-        setUser(null);
-      }
-    });
+          if (firebaseUser?.emailVerified) {
+            const nextQuote = pickMotivationalQuote(previousQuoteRef.current);
+            previousQuoteRef.current = nextQuote;
+            setMotivationalQuote(nextQuote);
+            setAuthView("app");
+          } else if (firebaseUser) {
+            // Do not grant app access until the email address is verified.
+            setUser(null);
+          }
+        });
+      })
+      .catch(() => {
+        // Firebase could not load — treat as signed out so the welcome
+        // page renders instead of hanging on the loading screen.
+        if (!cancelled) setAuthChecked(true);
+      });
 
-    return () => unsubscribe();
+    return () => {
+      cancelled = true;
+      if (unsubscribe) unsubscribe();
+    };
   }, []);
 
   // When the backend answers 429, show a banner pointing at Plans.
@@ -1822,8 +1998,9 @@ function App() {
     if (!shareId) return;
     let cancelled = false;
     (async () => {
+      const fb = await getFirebase();
       try {
-        const snapshot = await getDoc(doc(db, "sharedResults", shareId));
+        const snapshot = await fb.getDoc(fb.doc(fb.db, "sharedResults", shareId));
         if (!snapshot.exists()) throw new Error("This shared result link is invalid or has expired.");
         const shared = snapshot.data();
         if (!shared?.result) throw new Error("No result was found at this link.");
@@ -1863,23 +2040,24 @@ function App() {
     let cancelled = false;
 
     const loadDashboardStats = async () => {
+      const fb = await getFirebase();
       setDashboardLoading(true);
 
       try {
-        const snapshot = await getDoc(
-          doc(db, "users", user.uid)
+        const snapshot = await fb.getDoc(
+          fb.doc(fb.db, "users", user.uid)
         );
 
-        const materialsSnapshot = await getDocs(
-          collection(db, "users", user.uid, "materialHistory")
+        const materialsSnapshot = await fb.getDocs(
+          fb.collection(fb.db, "users", user.uid, "materialHistory")
         );
 
-        const flashcardsSnapshot = await getDocs(
-          collection(db, "users", user.uid, "flashcardHistory")
+        const flashcardsSnapshot = await fb.getDocs(
+          fb.collection(fb.db, "users", user.uid, "flashcardHistory")
         );
 
-        const generatedHistorySnapshot = await getDocs(
-          collection(db, "users", user.uid, "generatedHistory")
+        const generatedHistorySnapshot = await fb.getDocs(
+          fb.collection(fb.db, "users", user.uid, "generatedHistory")
         );
 
         if (cancelled) return;
@@ -2216,6 +2394,7 @@ function App() {
   // ========================================================
 
   const handleAuthSubmit = async (event) => {
+    const fb = await getFirebase();
     event.preventDefault();
     setAuthError("");
     setAuthSuccess("");
@@ -2240,8 +2419,8 @@ function App() {
 
     try {
       if (isSignup) {
-        const credential = await createUserWithEmailAndPassword(
-          auth,
+        const credential = await fb.createUserWithEmailAndPassword(
+          fb.auth,
           email,
           password
         );
@@ -2249,12 +2428,12 @@ function App() {
         const firebaseUser = credential.user;
         const displayName = authForm.name.trim();
 
-        await updateProfile(firebaseUser, {
+        await fb.updateProfile(firebaseUser, {
           displayName,
         });
 
-        await setDoc(
-          doc(db, "users", firebaseUser.uid),
+        await fb.setDoc(
+          fb.doc(fb.db, "users", firebaseUser.uid),
           {
             uid: firebaseUser.uid,
             email: firebaseUser.email,
@@ -2265,15 +2444,15 @@ function App() {
             completedQuizzes: 0,
             totalQuizScore: 0,
             flashcardsCreated: 0,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
+            createdAt: fb.serverTimestamp(),
+            updatedAt: fb.serverTimestamp(),
           },
           { merge: true }
         );
 
         // Send the verification email before signing the new user out.
-        await sendEmailVerification(firebaseUser);
-        await signOut(auth);
+        await fb.sendEmailVerification(firebaseUser);
+        await fb.signOut(fb.auth);
 
         setUser(null);
         setAuthView("signup");
@@ -2286,14 +2465,14 @@ function App() {
           confirmPassword: "",
         }));
       } else {
-        const credential = await signInWithEmailAndPassword(
-          auth,
+        const credential = await fb.signInWithEmailAndPassword(
+          fb.auth,
           email,
           password
         );
 
         if (!credential.user.emailVerified) {
-          await signOut(auth);
+          await fb.signOut(fb.auth);
           setUser(null);
           setAuthView("login");
           setAuthError("Please verify your email address using the link we sent you before logging in.");
@@ -2354,6 +2533,7 @@ function App() {
   };
 
   const handleForgotPassword = async () => {
+    const fb = await getFirebase();
     setAuthError("");
 
     const email = authForm.email.trim();
@@ -2366,7 +2546,7 @@ function App() {
     setAuthLoading(true);
 
     try {
-      await sendPasswordResetEmail(auth, email);
+      await fb.sendPasswordResetEmail(fb.auth, email);
       setAuthError("Password reset email sent. Check your inbox.");
     } catch (error) {
       console.error("Password reset error:", error);
@@ -2394,16 +2574,17 @@ function App() {
   // come back with a verified email; an unverified result is still
   // signed out, exactly like the email/password path.
   const handleGoogleSignIn = async () => {
+    const fb = await getFirebase();
     setAuthError("");
     setAuthSuccess("");
     setGoogleLoading(true);
     try {
-      const provider = new GoogleAuthProvider();
-      const credential = await signInWithPopup(auth, provider);
+      const provider = new fb.GoogleAuthProvider();
+      const credential = await fb.signInWithPopup(fb.auth, provider);
       const firebaseUser = credential.user;
 
       if (!firebaseUser.emailVerified) {
-        await signOut(auth);
+        await fb.signOut(fb.auth);
         setUser(null);
         setAuthError("Please verify your Google account email before signing in.");
         return;
@@ -2411,10 +2592,10 @@ function App() {
 
       // Create the user doc on first Google sign-in (with the default
       // free plan). Never overwrite an existing doc's plan.
-      const userDocRef = doc(db, "users", firebaseUser.uid);
-      const userSnapshot = await getDoc(userDocRef);
+      const userDocRef = fb.doc(fb.db, "users", firebaseUser.uid);
+      const userSnapshot = await fb.getDoc(userDocRef);
       if (!userSnapshot.exists()) {
-        await setDoc(userDocRef, {
+        await fb.setDoc(userDocRef, {
           uid: firebaseUser.uid,
           email: firebaseUser.email,
           displayName: firebaseUser.displayName || "",
@@ -2424,11 +2605,11 @@ function App() {
           completedQuizzes: 0,
           totalQuizScore: 0,
           flashcardsCreated: 0,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
+          createdAt: fb.serverTimestamp(),
+          updatedAt: fb.serverTimestamp(),
         });
       } else {
-        await setDoc(userDocRef, { updatedAt: serverTimestamp() }, { merge: true });
+        await fb.setDoc(userDocRef, { updatedAt: fb.serverTimestamp() }, { merge: true });
       }
 
       setUser(firebaseUser);
@@ -2511,12 +2692,13 @@ function App() {
   };
 
   const handleLogout = async () => {
+    const fb = await getFirebase();
     setMobileMenuOpen(false);
     setShowDashboard(false);
     setDashboardHistoryType(null);
 
     try {
-      await signOut(auth);
+      await fb.signOut(fb.auth);
     } catch (error) {
       console.error("Logout error:", error);
     }
@@ -2636,6 +2818,7 @@ function App() {
   };
 
   const saveGeneratedHistory = async ({ title, type, kind = "text", content, sourceFiles, language = "english", contentMode = mode }) => {
+    const fb = await getFirebase();
     if (!user?.uid || content == null) return false;
 
     const historyItem = {
@@ -2659,8 +2842,8 @@ function App() {
     }
 
     try {
-      const historyRef = await addDoc(
-        collection(db, "users", user.uid, "generatedHistory"),
+      const historyRef = await fb.addDoc(
+        fb.collection(fb.db, "users", user.uid, "generatedHistory"),
         historyItem
       );
       setDashboardGeneratedHistory((previous) => [
@@ -2703,6 +2886,7 @@ function App() {
   };
 
   const handleSaveFlashcards = async () => {
+    const fb = await getFirebase();
     if (!flashcards?.length || flashcardsSaved || saveBusyRef.current.flashcards) return;
     if (!user?.uid) { alert("Please sign in to save these flashcards."); return; }
     saveBusyRef.current.flashcards = true;
@@ -2720,8 +2904,8 @@ function App() {
         fileNames: sourceFileNames,
         createdAt: Date.now(),
       };
-      const historyDoc = await addDoc(
-        collection(db, "users", user.uid, "flashcardHistory"),
+      const historyDoc = await fb.addDoc(
+        fb.collection(fb.db, "users", user.uid, "flashcardHistory"),
         flashcardHistoryItem
       );
       setDashboardFlashcardHistory((previous) => [
@@ -3073,6 +3257,7 @@ function App() {
   };
 
   const processFiles = async (selectedFiles, options = {}) => {
+    const fb = await getFirebase();
     const requestId = ++materialRequestIdRef.current;
     const incomingFiles = Array.from(selectedFiles || []).filter(Boolean);
     const replaceExisting = options.replace === true;
@@ -3154,13 +3339,13 @@ function App() {
       // Count and save only newly added files. Reprocessing after removing a
       // file must not inflate the user's upload statistics.
       if (requestId === materialRequestIdRef.current && newlyAddedFiles.length && user?.uid) {
-        const userRef = doc(db, "users", user.uid);
-        await setDoc(
+        const userRef = fb.doc(fb.db, "users", user.uid);
+        await fb.setDoc(
           userRef,
           {
-            totalMaterials: increment(newlyAddedFiles.length),
-            studySessions: increment(1),
-            updatedAt: serverTimestamp(),
+            totalMaterials: fb.increment(newlyAddedFiles.length),
+            studySessions: fb.increment(1),
+            updatedAt: fb.serverTimestamp(),
           },
           { merge: true }
         );
@@ -3176,8 +3361,8 @@ function App() {
             fileNames: newlyAddedFiles.map((selectedFile) => selectedFile.name),
             createdAt: Date.now(),
           };
-          const historyDoc = await addDoc(
-            collection(db, "users", user.uid, "materialHistory"),
+          const historyDoc = await fb.addDoc(
+            fb.collection(fb.db, "users", user.uid, "materialHistory"),
             materialHistoryItem
           );
           setDashboardMaterialsHistory((previous) => [
@@ -3584,6 +3769,7 @@ function App() {
   // ========================================================
 
   const handleGenerateFlashcards = async () => {
+    const fb = await getFirebase();
     if (processing) { alert("Your study material is still processing. Please wait."); return; }
     if (!getCurrentMaterialText()) { alert("Please upload or paste study material first."); return; }
     generationAbortControllerRef.current?.abort();
@@ -3649,13 +3835,13 @@ function App() {
       // not history — the sets themselves are saved only via Save).
       if (user?.uid) {
         const createdCount = data.cards.length;
-        const userRef = doc(db, "users", user.uid);
+        const userRef = fb.doc(fb.db, "users", user.uid);
 
-        await setDoc(
+        await fb.setDoc(
           userRef,
           {
-            flashcardsCreated: increment(createdCount),
-            updatedAt: serverTimestamp(),
+            flashcardsCreated: fb.increment(createdCount),
+            updatedAt: fb.serverTimestamp(),
           },
           { merge: true }
         );
@@ -3837,6 +4023,7 @@ function App() {
   };
 
   const finishTest = async () => {
+    const fb = await getFirebase();
     // Prevent duplicate counting from rapid clicks or timer/submission overlap.
     if (testFinished || testSubmissionRecordedRef.current) {
       return;
@@ -3858,14 +4045,14 @@ function App() {
 
     if (user?.uid && totalQuestions > 0) {
       try {
-        const userRef = doc(db, "users", user.uid);
+        const userRef = fb.doc(fb.db, "users", user.uid);
 
-        await setDoc(
+        await fb.setDoc(
           userRef,
           {
-            completedQuizzes: increment(1),
-            totalQuizScore: increment(percentage),
-            updatedAt: serverTimestamp(),
+            completedQuizzes: fb.increment(1),
+            totalQuizScore: fb.increment(percentage),
+            updatedAt: fb.serverTimestamp(),
           },
           { merge: true }
         );
@@ -4284,22 +4471,53 @@ function App() {
         return;
       }
 
-      // Generate result
-      const data = await apiRequest(
-        "/api/generate",
-        {
-          method: "POST",
+      // Generate result — stream tokens progressively so the answer
+      // appears as it is written instead of after the whole call.
+      // If the stream cannot start, fall back to the non-streaming
+      // endpoint. A stream that already delivered tokens never falls
+      // back — retrying it would spend a second quota unit for the
+      // same generation.
+      const generateBody = JSON.stringify({
+        mode: mode,
+        materialText: processedMaterialText || (text.trim() ? text.trim() : ""),
+        ...(mode === "quiz" && counts
+          ? { mcq_count: counts.mcqCount, short_count: counts.shortCount }
+          : {}),
+      });
 
-          body: JSON.stringify({
-            mode: mode,
-            materialText: processedMaterialText || (text.trim() ? text.trim() : ""),
-            ...(mode === "quiz" && counts
-              ? { mcq_count: counts.mcqCount, short_count: counts.shortCount }
-              : {}),
-          }),
-          signal: generationController.signal,
+      let data;
+      try {
+        data = await apiRequestStream(
+          "/api/generate-stream",
+          {
+            method: "POST",
+            body: generateBody,
+            signal: generationController.signal,
+          },
+          {
+            onToken: (tokenText) => setResult((prev) => prev + tokenText),
+            onRestart: () => setResult(""),
+          }
+        );
+      } catch (streamError) {
+        if (
+          streamError?.name === "AbortError" ||
+          generationController.signal.aborted
+        ) {
+          throw streamError;
         }
-      );
+        if (!streamError?.canFallback) {
+          throw streamError;
+        }
+        data = await apiRequest(
+          "/api/generate",
+          {
+            method: "POST",
+            body: generateBody,
+            signal: generationController.signal,
+          }
+        );
+      }
 
       if (generationController.signal.aborted) return;
       if (!data.success) {
@@ -4346,15 +4564,16 @@ function App() {
   // ========================================================
 
   const handleShareResult = async () => {
+    const fb = await getFirebase();
     if (!result?.trim()) return;
     try {
       const shareId = (window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^a-zA-Z0-9-]/g, "");
-      await setDoc(doc(db, "sharedResults", shareId), {
+      await fb.setDoc(fb.doc(fb.db, "sharedResults", shareId), {
         result,
         mode,
         language: resultLanguage || "english",
         title: mode === "explain" ? "Explanation" : mode === "quiz" ? "Quiz" : "Summary",
-        createdAt: serverTimestamp(),
+        createdAt: fb.serverTimestamp(),
       });
       const shareUrl = `${window.location.origin}${window.location.pathname}?shared=${encodeURIComponent(shareId)}`;
       await navigator.clipboard.writeText(shareUrl);
@@ -4397,6 +4616,7 @@ function App() {
   // ========================================================
 
   const handleDownloadPDF = async () => {
+    const fb = await getFirebase();
     if (!result) {
       return;
     }
@@ -4406,9 +4626,9 @@ function App() {
       // when signed in; without one the backend answers 401.
       let pdfAuthToken = null;
       try {
-        const currentUser = auth?.currentUser;
+        const currentUser = fb.auth?.currentUser;
         if (currentUser) {
-          pdfAuthToken = await getIdToken(currentUser);
+          pdfAuthToken = await fb.getIdToken(currentUser);
         }
       } catch {
         pdfAuthToken = null;
@@ -4712,14 +4932,15 @@ function App() {
   // CHAT SUBMIT
   // ========================================================
   const trackFeatureUsage = async (featureName) => {
+    const fb = await getFirebase();
     if (!user?.uid) return;
 
     try {
-      await setDoc(
-        doc(db, "users", user.uid),
+      await fb.setDoc(
+        fb.doc(fb.db, "users", user.uid),
         {
-          [`featureUsage.${featureName}`]: increment(1),
-          updatedAt: serverTimestamp(),
+          [`featureUsage.${featureName}`]: fb.increment(1),
+          updatedAt: fb.serverTimestamp(),
         },
         { merge: true }
       );

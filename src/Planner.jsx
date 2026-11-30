@@ -13,18 +13,7 @@
 // ========================================================
 
 import { useEffect, useState } from "react";
-import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  getDocs,
-  orderBy,
-  query,
-  serverTimestamp,
-  updateDoc,
-} from "firebase/firestore";
-import { db } from "./firebase";
+import { getFirebase } from "./firebase";
 import { SubPageShell } from "./phase2.jsx";
 
 // Weekday pickers, Monday first (values are JS getDay() numbers).
@@ -160,13 +149,14 @@ export function StudyPlannerPage({ user, onBack }) {
   const [studyDays, setStudyDays] = useState([1, 2, 3, 4, 5, 6, 0]);
 
   const loadPlans = async () => {
-    if (!db || !uid) return;
+    const fb = await getFirebase();
+    if (!fb.db || !uid) return;
     setLoadError("");
     try {
-      const snapshot = await getDocs(
-        query(
-          collection(db, "users", uid, "studyPlans"),
-          orderBy("createdAt", "desc")
+      const snapshot = await fb.getDocs(
+        fb.query(
+          fb.collection(fb.db, "users", uid, "studyPlans"),
+          fb.orderBy("createdAt", "desc")
         )
       );
       setPlans(
@@ -194,6 +184,7 @@ export function StudyPlannerPage({ user, onBack }) {
   };
 
   const handleCreatePlan = async (event) => {
+    const fb = await getFirebase();
     event.preventDefault();
     setFormError("");
     const topics = topicsText
@@ -233,7 +224,7 @@ export function StudyPlannerPage({ user, onBack }) {
       );
       return;
     }
-    if (!db || !uid) {
+    if (!fb.db || !uid) {
       setFormError(
         "Study Planner is unavailable right now. Please try again."
       );
@@ -241,14 +232,14 @@ export function StudyPlannerPage({ user, onBack }) {
     }
     setSaving(true);
     try {
-      const ref = await addDoc(collection(db, "users", uid, "studyPlans"), {
+      const ref = await fb.addDoc(fb.collection(fb.db, "users", uid, "studyPlans"), {
         name: planName.trim(),
         examDate,
         topics,
         minutesPerDay: minutes,
         studyDays,
         schedule,
-        createdAt: serverTimestamp(),
+        createdAt: fb.serverTimestamp(),
       });
       setPlanName("");
       setExamDate("");
@@ -266,7 +257,8 @@ export function StudyPlannerPage({ user, onBack }) {
   };
 
   const toggleDayDone = async (plan, day) => {
-    if (!db || !uid) return;
+    const fb = await getFirebase();
+    if (!fb.db || !uid) return;
     const schedule = (plan.schedule || []).map((d) =>
       d.date === day.date ? { ...d, done: !d.done } : d
     );
@@ -275,7 +267,7 @@ export function StudyPlannerPage({ user, onBack }) {
       (current || []).map((p) => (p.id === plan.id ? { ...p, schedule } : p))
     );
     try {
-      await updateDoc(doc(db, "users", uid, "studyPlans", plan.id), {
+      await fb.updateDoc(fb.doc(fb.db, "users", uid, "studyPlans", plan.id), {
         schedule,
       });
     } catch (err) {
@@ -286,7 +278,8 @@ export function StudyPlannerPage({ user, onBack }) {
   };
 
   const deletePlan = async (plan) => {
-    if (!db || !uid) return;
+    const fb = await getFirebase();
+    if (!fb.db || !uid) return;
     if (
       !window.confirm(`Delete the plan "${plan.name}"? This cannot be undone.`)
     ) {
@@ -294,7 +287,7 @@ export function StudyPlannerPage({ user, onBack }) {
     }
     setDeletingId(plan.id);
     try {
-      await deleteDoc(doc(db, "users", uid, "studyPlans", plan.id));
+      await fb.deleteDoc(fb.doc(fb.db, "users", uid, "studyPlans", plan.id));
       setPlans((current) => (current || []).filter((p) => p.id !== plan.id));
       if (openPlanId === plan.id) setOpenPlanId(null);
     } catch (err) {

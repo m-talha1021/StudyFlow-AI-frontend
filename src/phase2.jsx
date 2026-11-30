@@ -9,23 +9,7 @@
 // ========================================================
 
 import { useState } from "react";
-import {
-  GoogleAuthProvider,
-  EmailAuthProvider,
-  deleteUser,
-  reauthenticateWithCredential,
-  reauthenticateWithPopup,
-  updateProfile,
-} from "firebase/auth";
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDocs,
-  setDoc,
-  writeBatch,
-} from "firebase/firestore";
-import { auth, db } from "./firebase";
+import { getFirebase } from "./firebase";
 import { getPlanId } from "./planUtils.js";
 
 // --------------------------------------------------------
@@ -379,10 +363,11 @@ export function OnboardingModal({ onLoadSample, onSkip }) {
 const USER_SUBCOLLECTIONS = ["materialHistory", "flashcardHistory", "generatedHistory"];
 
 async function deleteCollectionDocs(userId, collectionName) {
-  const snapshot = await getDocs(collection(db, "users", userId, collectionName));
+  const fb = await getFirebase();
+  const snapshot = await fb.getDocs(fb.collection(fb.db, "users", userId, collectionName));
   // Firestore batches hold at most 500 writes.
   for (let start = 0; start < snapshot.docs.length; start += 400) {
-    const batch = writeBatch(db);
+    const batch = fb.writeBatch(fb.db);
     snapshot.docs.slice(start, start + 400).forEach((docSnap) => {
       batch.delete(docSnap.ref);
     });
@@ -407,6 +392,7 @@ export function SettingsPage({ user, currentPlan, onBack, onViewPlans, onSignOut
   );
 
   const saveDisplayName = async (event) => {
+    const fb = await getFirebase();
     event.preventDefault();
     const name = displayName.trim();
     if (!name) {
@@ -416,9 +402,9 @@ export function SettingsPage({ user, currentPlan, onBack, onViewPlans, onSignOut
     setProfileSaving(true);
     setProfileMessage("");
     try {
-      await updateProfile(auth.currentUser, { displayName: name });
-      await setDoc(
-        doc(db, "users", user.uid),
+      await fb.updateProfile(fb.auth.currentUser, { displayName: name });
+      await fb.setDoc(
+        fb.doc(fb.db, "users", user.uid),
         { displayName: name, updatedAt: new Date().toISOString() },
         { merge: true }
       );
@@ -431,21 +417,23 @@ export function SettingsPage({ user, currentPlan, onBack, onViewPlans, onSignOut
   };
 
   const deleteAllUserData = async () => {
+    const fb = await getFirebase();
     let deletedCount = 0;
     for (const name of USER_SUBCOLLECTIONS) {
       deletedCount += await deleteCollectionDocs(user.uid, name);
     }
-    await deleteDoc(doc(db, "users", user.uid));
+    await fb.deleteDoc(fb.doc(fb.db, "users", user.uid));
     return deletedCount;
   };
 
   const runDeletion = async () => {
+    const fb = await getFirebase();
     setDeleteStep("deleting");
     setDeleteError("");
     setDeleteInfo("");
     try {
       await deleteAllUserData();
-      await deleteUser(auth.currentUser);
+      await fb.deleteUser(fb.auth.currentUser);
       onAccountDeleted();
     } catch (error) {
       if (error?.code === "auth/requires-recent-login") {
@@ -462,18 +450,19 @@ export function SettingsPage({ user, currentPlan, onBack, onViewPlans, onSignOut
   };
 
   const reauthenticateAndDelete = async (event) => {
+    const fb = await getFirebase();
     event.preventDefault();
     setDeleteError("");
     try {
       if (isGoogleUser) {
-        await reauthenticateWithPopup(auth.currentUser, new GoogleAuthProvider());
+        await fb.reauthenticateWithPopup(fb.auth.currentUser, new fb.GoogleAuthProvider());
       } else {
         if (!deletePassword) {
           setDeleteError("Please enter your password to confirm.");
           return;
         }
-        const credential = EmailAuthProvider.credential(user.email, deletePassword);
-        await reauthenticateWithCredential(auth.currentUser, credential);
+        const credential = fb.EmailAuthProvider.credential(user.email, deletePassword);
+        await fb.reauthenticateWithCredential(fb.auth.currentUser, credential);
       }
       await runDeletion();
     } catch (error) {

@@ -1,6 +1,20 @@
-import { initializeApp, getApp, getApps } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+// ROUND 94 — Firebase loads LAZILY, off the first paint.
+//
+// Before this round, this module statically imported firebase/app,
+// firebase/auth and firebase/firestore, so the whole SDK (~150KB gzip)
+// shipped inside the first-paint JS bundle even though the welcome page
+// needs none of it. Now this module contains NO Firebase imports at all:
+// the SDK is fetched with dynamic import() the first time getFirebase()
+// is called, and the promise is cached so later calls are free.
+//
+// What still works synchronously (no SDK needed):
+// - missingFirebaseConfig / firebaseConfigError: pure env-var checks, so
+//   main.jsx can still gate on them without pulling the SDK in.
+// - getFirebase(): returns a promise resolving to { app, auth, db, ... }
+//   where ... spreads every named export of firebase/auth and
+//   firebase/firestore, so callers write fb.doc(...), fb.signOut(fb.auth),
+//   new fb.GoogleAuthProvider(), etc. — the same API surface as before,
+//   just reached through one awaited call.
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -32,22 +46,40 @@ export const firebaseConfigError =
       "Set the VITE_FIREBASE_* environment variables in Vercel and redeploy."
     : null;
 
-// Prevent duplicate initialization during hot reload.
-// When config is missing, `app` stays null and auth/db are null too;
-// main.jsx gates on firebaseConfigError so the app never mounts in
-// that state.
-const app =
-  missingFirebaseConfig.length > 0
-    ? null
-    : getApps().length
-      ? getApp()
-      : initializeApp(firebaseConfig);
+// Cached promise for the one-time SDK load. The first caller (the session
+// listener effect in App.jsx, on mount) starts the download; every later
+// caller reuses the same promise. A failed load clears the cache so a
+// later retry can succeed instead of caching the rejection forever.
+let firebasePromise = null;
 
-// Firebase Authentication (null when Firebase is not configured)
-export const auth = app ? getAuth(app) : null;
+export function getFirebase() {
+  if (firebasePromise) return firebasePromise;
+  firebasePromise = (async () => {
+    // main.jsx gates the whole app on firebaseConfigError, so this should
+    // never happen in production — but never initialise with a bad config.
+    if (missingFirebaseConfig.length > 0) {
+      return { app: null, auth: null, db: null };
+    }
+    const [appMod, authMod, firestoreMod] = await Promise.all([
+      import("firebase/app"),
+      import("firebase/auth"),
+      import("firebase/firestore"),
+    ]);
+    // Prevent duplicate initialization during hot reload.
+    const app = appMod.getApps().length
+      ? appMod.getApp()
+      : appMod.initializeApp(firebaseConfig);
+    const auth = authMod.getAuth(app);
+    const db = firestoreMod.getFirestore(app);
+    return { app, auth, db, ...authMod, ...firestoreMod };
+  })();
+  firebasePromise.catch(() => {
+    firebasePromise = null;
+  });
+  return firebasePromise;
+}
 
-// Cloud Firestore (null when Firebase is not configured)
-export const db = app ? getFirestore(app) : null;
-
-// Export Firebase app (null when Firebase is not configured)
-export default app;
+// Backwards-compatible synchronous exports are gone on purpose: there is
+// no `auth` / `db` value until the SDK loads. Every consumer awaits
+// getFirebase() instead (see App.jsx, Planner.jsx, phase2.jsx).
+export default getFirebase;
