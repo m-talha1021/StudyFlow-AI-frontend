@@ -13685,3 +13685,294 @@ html[data-theme="dark"] body .app .dashboard-empty-state { box-shadow: 0 18px 36
   html body .app :is(.generate-button, .mode-buttons .mode, .dashboard-stat-card, .sf-planner-card, .sf2-plan-card, .sf2-plan-button, .sf2-primary-button, .sf2-secondary-button, .converter-submit-btn, .dashboard-empty-state-primary, .dashboard-empty-state-secondary),
   html body .auth-shell .auth-card :is(.primary-auth-button, .sf2-google-button) { transition: none; }
 }
+
+/* ============================================================
+   ROUND 92 — PREMIUM, ATTRACTIVE, PROFESSIONAL (2026-11-30)
+   Second premium pass, built on Round 91 (Jakarta Sans display
+   type, layered shadows, gradient buttons, soft result borders).
+   Visual pass only: no JSX structure changes except the small
+   IntersectionObserver reveal in WelcomePage (adds .in-view).
+   The indigo navbar (#1e1b4b, square, full-width) and footer
+   are untouched. FAQ (8 items), the "Upload your first lecture"
+   empty state and the generation spinners keep their content
+   and are only restyled to match. No fake content anywhere.
+   ============================================================ */
+
+/* --- 1. Tokens --- */
+:root {
+  --sf-grad: linear-gradient(135deg, #4f46e5, #7c3aed);
+  --sf-grad-soft: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(168, 85, 247, 0.16));
+  --sf-grad-green: linear-gradient(135deg, #16a34a, #059669);
+  --sf-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sf-ring: 0 0 0 4px rgba(99, 102, 241, 0.18);
+}
+@keyframes sf-reveal { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sf-view-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sf-modal-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* --- 2. Hero: gradient-mesh glow, clearer CTA hierarchy --- */
+html body .auth-shell .lp-hero { position: relative; }
+html body .auth-shell .lp-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(560px 300px at 12% 8%, rgba(99, 102, 241, 0.14), transparent 62%),
+    radial-gradient(480px 260px at 88% 0%, rgba(168, 85, 247, 0.12), transparent 62%),
+    radial-gradient(420px 220px at 55% 95%, rgba(236, 72, 153, 0.07), transparent 62%);
+}
+html body .auth-shell .lp-hero > * { position: relative; z-index: 1; }
+html[data-theme="dark"] body .auth-shell .lp-hero::before {
+  background:
+    radial-gradient(560px 300px at 12% 8%, rgba(99, 102, 241, 0.24), transparent 62%),
+    radial-gradient(480px 260px at 88% 0%, rgba(168, 85, 247, 0.20), transparent 62%),
+    radial-gradient(420px 220px at 55% 95%, rgba(236, 72, 153, 0.12), transparent 62%);
+}
+html body .auth-shell .lp-badge {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(168, 85, 247, 0.12)) !important;
+  border-color: rgba(99, 102, 241, 0.32);
+}
+html body .auth-shell .lp-actions .lp-primary { min-height: 54px; padding: 0 28px; font-size: 16px; }
+html body .auth-shell .lp-actions .download-apk { transition: transform var(--sf-ease), box-shadow var(--sf-ease); }
+html body .auth-shell .lp-actions .download-apk:hover { transform: translateY(-1px); box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.45); }
+
+/* --- 3. Sections: more air, refined gradient dividers --- */
+html body .auth-shell .lp-section { padding-top: 76px; }
+html body .auth-shell .lp-section::before {
+  content: ""; display: block; width: 120px; height: 1px; margin: 0 auto 40px;
+  background: linear-gradient(90deg, transparent, #c7d2fe, transparent);
+}
+html[data-theme="dark"] body .auth-shell .lp-section::before {
+  background: linear-gradient(90deg, transparent, rgba(165, 180, 252, 0.5), transparent);
+}
+
+/* --- 4. How-it-works: gradient number chips + connector line --- */
+html body .auth-shell .lp-steps li { position: relative; }
+html body .auth-shell .lp-steps li::before {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+  box-shadow: 0 8px 16px -6px rgba(79, 70, 229, 0.55);
+}
+html body .auth-shell .lp-steps li:not(:last-child)::after {
+  content: ""; position: absolute; top: 42px; right: -18px; width: 18px;
+  border-top: 2px dashed #c7d2fe; pointer-events: none;
+}
+html[data-theme="dark"] body .auth-shell .lp-steps li:not(:last-child)::after { border-top-color: #4f46e5; }
+@media (max-width: 920px) {
+  html body .auth-shell .lp-steps li:not(:last-child)::after { display: none; }
+}
+
+/* --- 5. Consistent gradient icon chips --- */
+html body .auth-shell .lp .feature-grid > div > span {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.20), rgba(168, 85, 247, 0.20)) !important;
+  border: 1px solid rgba(99, 102, 241, 0.30);
+  box-shadow: 0 6px 14px -8px rgba(79, 70, 229, 0.45);
+}
+html body .app .mode-buttons .mode > span {
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  box-shadow: 0 4px 10px -6px rgba(79, 70, 229, 0.35);
+}
+html body .feature-modal-icon {
+  background: var(--sf-grad-soft);
+  border: 1px solid rgba(99, 102, 241, 0.30);
+  border-radius: 14px;
+  box-shadow: 0 6px 14px -8px rgba(79, 70, 229, 0.45);
+}
+html body .app .chat-welcome-icon {
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  box-shadow: 0 4px 10px -6px rgba(79, 70, 229, 0.35);
+}
+html body .app .sf-planner-empty-icon {
+  display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 12px;
+  font-size: 30px; border-radius: 18px;
+  background: var(--sf-grad-soft);
+  border: 1px solid rgba(99, 102, 241, 0.30);
+  box-shadow: 0 6px 14px -8px rgba(79, 70, 229, 0.45);
+}
+
+/* --- 6. Badges + pills --- */
+html body .app .sf2-plan-badge {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+  box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.6);
+}
+html body .app .sf2-plan-badge-current { background: var(--sf-grad-green) !important; }
+html body .app .sf-planner-badge {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+  box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.6);
+}
+html body .app .sf-planner-badge-done { background: var(--sf-grad-green) !important; }
+html body .app .feedback-type-chip.selected {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+  color: #fff !important; -webkit-text-fill-color: #fff;
+  border-color: transparent !important;
+  box-shadow: 0 8px 18px -8px rgba(79, 70, 229, 0.65);
+}
+
+/* --- 7. Lists + tables: history rows, planner day rows --- */
+html body .app .dashboard-flashcard-history-item { transition: transform var(--sf-ease), box-shadow var(--sf-ease), border-color var(--sf-ease); }
+html body .app .dashboard-flashcard-history-item:hover { border-color: #a5b4fc; box-shadow: 0 10px 22px -14px rgba(79, 70, 229, 0.45); }
+html body .app .sf-planner-day-row { transition: border-color var(--sf-ease), background-color var(--sf-ease), box-shadow var(--sf-ease); }
+html body .app .sf-planner-day-row:hover { border-color: #a5b4fc; background: #f8f7ff; box-shadow: 0 8px 18px -12px rgba(79, 70, 229, 0.35); }
+html body .app .sf-planner-day-row.sf-planner-day-done { background: rgba(16, 185, 129, 0.06); }
+html body .app .sf-planner-day-row.sf-planner-day-done .sf-planner-day-topic { opacity: 0.6; }
+html body .app .sf-planner-day-topic-revision {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(99, 102, 241, 0.16));
+  color: #7c3aed; padding: 2px 10px; border-radius: 999px; font-weight: 700;
+}
+html[data-theme="dark"] body .app .sf-planner-day-row:hover { border-color: #4f46e5; background: #1b2240; }
+html[data-theme="dark"] body .app .sf-planner-day-row.sf-planner-day-done { background: rgba(16, 185, 129, 0.10); }
+html[data-theme="dark"] body .app .sf-planner-day-topic-revision { color: #c4b5fd; }
+
+/* --- 8. Modals: blurred scrims, soft dialogs, entrance --- */
+html body .feature-modal-overlay,
+html body .quiz-options-overlay,
+html body .sf2-onboarding-overlay,
+html body .feedback-overlay {
+  background: rgba(15, 23, 42, 0.55) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(1.25);
+  backdrop-filter: blur(6px) saturate(1.25);
+}
+html body .feature-modal,
+html body .quiz-options-modal,
+html body .sf2-onboarding-card,
+html body .feedback-modal {
+  box-shadow: 0 32px 64px -24px rgba(15, 23, 42, 0.4), 0 4px 16px -8px rgba(15, 23, 42, 0.18) !important;
+  animation: sf-modal-in 0.35s var(--sf-ease-out) backwards;
+}
+html body .feature-modal-close,
+html body .quiz-options-close { transition: transform var(--sf-ease), background-color var(--sf-ease), color var(--sf-ease); }
+html body .feature-modal-close:hover,
+html body .quiz-options-close:hover { transform: scale(1.08); }
+html[data-theme="dark"] body .feature-modal,
+html[data-theme="dark"] body .quiz-options-modal,
+html[data-theme="dark"] body .feedback-modal {
+  background: #151b31 !important; border: 1px solid #2c3457; color: #f8fafc;
+  box-shadow: 0 32px 64px -24px rgba(0, 0, 0, 0.7), 0 4px 16px -8px rgba(0, 0, 0, 0.5) !important;
+}
+html[data-theme="dark"] body .feature-modal-close,
+html[data-theme="dark"] body .quiz-options-close { background: #1e293b; color: #e2e8f0; }
+html[data-theme="dark"] body .feature-modal-close:hover,
+html[data-theme="dark"] body .quiz-options-close:hover { background: #312e81; color: #fff; }
+
+/* --- 9. Form controls: consistent borders + indigo focus --- */
+html body .app :is(.sf-planner-field input, .sf-planner-field select, .quiz-options-field input, .sf2-settings-form input, .sf2-delete-confirm input) {
+  border: 1px solid #e2e8f0 !important;
+  transition: border-color var(--sf-ease), box-shadow var(--sf-ease);
+}
+html body .app :is(.sf-planner-field input, .sf-planner-field select, .quiz-options-field input, .sf2-settings-form input, .sf2-delete-confirm input):hover { border-color: #a5b4fc !important; }
+html body .app :is(.sf-planner-field input, .sf-planner-field select, .quiz-options-field input, .sf2-settings-form input, .sf2-delete-confirm input):focus {
+  border-color: #6366f1 !important; box-shadow: var(--sf-ring) !important; outline: none !important;
+}
+html body .app input[type="checkbox"] { accent-color: #4f46e5; }
+html body .app .sf-planner-weekday { transition: transform var(--sf-ease), background-color var(--sf-ease), border-color var(--sf-ease), color var(--sf-ease), box-shadow var(--sf-ease); }
+html body .app .sf-planner-weekday:hover:not(.sf-planner-weekday-checked) { border-color: #a5b4fc; transform: translateY(-1px); }
+html body .app .sf-planner-weekday-checked {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+  border-color: transparent !important; color: #fff !important; -webkit-text-fill-color: #fff;
+  box-shadow: 0 8px 18px -8px rgba(79, 70, 229, 0.65);
+}
+html[data-theme="dark"] body .app :is(.sf-planner-field input, .sf-planner-field select, .quiz-options-field input, .sf2-settings-form input, .sf2-delete-confirm input) {
+  border-color: #2c3457 !important;
+}
+html[data-theme="dark"] body .app :is(.sf-planner-field input, .sf-planner-field select, .quiz-options-field input, .sf2-settings-form input, .sf2-delete-confirm input):hover { border-color: #6366f1 !important; }
+html[data-theme="dark"] body .app :is(.sf-planner-field input, .sf-planner-field select, .quiz-options-field input, .sf2-settings-form input, .sf2-delete-confirm input):focus {
+  border-color: #818cf8 !important; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.30) !important;
+}
+
+/* --- 10. Glass: chat panel (cookie bar keeps its dark design) --- */
+html body .app .chatbot-popup {
+  background: rgba(255, 255, 255, 0.86) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+}
+html[data-theme="dark"] body .app .chatbot-popup {
+  background: rgba(30, 41, 59, 0.82) !important;
+  border-color: rgba(51, 65, 85, 0.85) !important;
+}
+/* The cookie bar is designed as a dark navy bar with light text in
+   both themes (its gradient background already has blur), so only
+   its shadow is refined here — a light background would make the
+   light text unreadable. */
+html body .cookie-consent-bar {
+  box-shadow: 0 18px 40px -20px rgba(15, 23, 42, 0.45), 0 0 20px rgba(59, 130, 246, 0.08) !important;
+}
+html[data-theme="dark"] body .cookie-consent-bar {
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.7), 0 0 20px rgba(59, 130, 246, 0.08) !important;
+}
+
+/* --- 11. Dark mode: richer surfaces (top highlight + soft glow) --- */
+html[data-theme="dark"] body .app :is(.input-card, .sf-planner-card, .sf-planner-day-row, .sf2-plan-card, .sf2-settings-section, .dashboard-stat-card, .mode-buttons .mode, section.result-section, .transcription-card, .dashboard-history-panel, .sf-planner-empty),
+html[data-theme="dark"] body .auth-shell .lp :is(.feature-grid > div, .lp-steps li, .lp-window, .lp-faq details) {
+  /* !important: the base dark rules set background: <color> !important,
+     which resets background-image unless this is important too. */
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 140px) !important;
+}
+html[data-theme="dark"] body .app .sf2-plan-card-pro {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 20px 40px -18px rgba(109, 40, 217, 0.55), 0 0 0 1px rgba(139, 92, 246, 0.25) !important;
+}
+
+/* --- 12. View transitions (mount) --- */
+@media (prefers-reduced-motion: no-preference) {
+  html body .app main.container { animation: sf-view-in 0.45s var(--sf-ease-out) backwards; }
+  html body .app .sf2-page { animation: sf-view-in 0.45s var(--sf-ease-out) backwards; }
+}
+
+/* --- 13. Staggered reveal on the welcome page (JS adds .in-view) --- */
+@media (prefers-reduced-motion: no-preference) {
+  html.sf-reveal-on body .auth-shell .lp :is(.lp-copy, .lp-preview, .lp-section, .feature-grid > div, .lp-steps li) { opacity: 0; }
+  html.sf-reveal-on body .auth-shell .lp :is(.lp-copy, .lp-preview, .lp-section, .feature-grid > div, .lp-steps li).in-view {
+    animation: sf-reveal 0.7s var(--sf-ease-out) backwards;
+    opacity: 1;
+  }
+  html.sf-reveal-on body .auth-shell .lp .feature-grid > div:nth-child(4n+2).in-view { animation-delay: 0.06s; }
+  html.sf-reveal-on body .auth-shell .lp .feature-grid > div:nth-child(4n+3).in-view { animation-delay: 0.12s; }
+  html.sf-reveal-on body .auth-shell .lp .feature-grid > div:nth-child(4n+4).in-view { animation-delay: 0.18s; }
+  html.sf-reveal-on body .auth-shell .lp .lp-steps li:nth-child(2).in-view { animation-delay: 0.1s; }
+  html.sf-reveal-on body .auth-shell .lp .lp-steps li:nth-child(3).in-view { animation-delay: 0.2s; }
+}
+
+/* --- 14. Details: scrollbar, selection, links, spacing --- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #818cf8, #6366f1);
+  border-radius: 999px; border: 2px solid transparent; background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #6366f1, #4f46e5);
+  border: 2px solid transparent; background-clip: padding-box;
+}
+html { scrollbar-width: thin; scrollbar-color: #818cf8 transparent; }
+::selection { background: #c7d2fe; color: #1e1b4b; }
+html[data-theme="dark"] ::selection { background: #4338ca; color: #fff; }
+html body .auth-shell .lp a,
+html body .app .result-content a { text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color var(--sf-ease); }
+html body .auth-shell .lp a:hover,
+html body .app .result-content a:hover { color: #4338ca; }
+html body footer.rich-footer a { text-underline-offset: 3px; transition: color var(--sf-ease), text-decoration-color var(--sf-ease); }
+html body .app .sf2-settings-section { border-radius: 18px; padding: 26px; margin-bottom: 24px; }
+html body .app .sf2-plans-grid { gap: 24px; }
+html body .app .sf2-plan-card { border-radius: 20px; padding: 28px; }
+html body .auth-shell .auth-card { padding: 40px 36px; }
+html body .app .sf2-page { padding: 40px 24px 72px; }
+html body .app .sf2-quota-banner { border: 1px solid #fcd34d; box-shadow: 0 8px 20px -12px rgba(217, 119, 6, 0.4); }
+html body .app .sf2-quota-banner button { transition: transform var(--sf-ease), box-shadow var(--sf-ease); }
+html body .app .sf2-quota-banner button:hover { transform: translateY(-1px); }
+html[data-theme="dark"] body .app .sf2-quota-banner { background: #451a03; color: #fde68a; border-color: #92400e; }
+html[data-theme="dark"] body .app .sf2-quota-banner .sf2-quota-dismiss { color: #fde68a; }
+
+/* --- 15. Reduced motion: all new motion off, nothing hidden --- */
+@media (prefers-reduced-motion: reduce) {
+  html body .app main.container,
+  html body .app .sf2-page,
+  html body .feature-modal,
+  html body .quiz-options-modal,
+  html body .sf2-onboarding-card,
+  html body .feedback-modal { animation: none !important; }
+  html body .auth-shell .lp-actions .download-apk,
+  html body .app .dashboard-flashcard-history-item,
+  html body .app .sf-planner-day-row,
+  html body .app .sf-planner-weekday,
+  html body .feature-modal-close,
+  html body .quiz-options-close,
+  html body .app .sf2-quota-banner button { transition: none !important; }
+  html.sf-reveal-on body .auth-shell .lp :is(.lp-copy, .lp-preview, .lp-section, .feature-grid > div, .lp-steps li) { opacity: 1 !important; animation: none !important; }
+}

@@ -466,6 +466,48 @@ const FAQ_ITEMS = [
 
 function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlans, theme, onToggleTheme }) {
   const [featureDetail, setFeatureDetail] = useState(null);
+  // Round 92: staggered reveal — IntersectionObserver adds .in-view
+  // as welcome sections/cards enter the viewport. The .sf-reveal-on
+  // class gates the hidden initial state in CSS, so content stays
+  // fully visible if JS/IO is unavailable; reduced-motion users skip
+  // the observer and the CSS guard keeps everything visible.
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      !("IntersectionObserver" in window) ||
+      (window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ) {
+      return undefined;
+    }
+    document.documentElement.classList.add("sf-reveal-on");
+    const root = document.querySelector(".lp");
+    if (!root) return undefined;
+    const els = root.querySelectorAll(
+      ".lp-copy, .lp-preview, .lp-section, .feature-grid > div, .lp-steps li"
+    );
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    // Safety net: never leave content hidden if observation stalls.
+    const t = setTimeout(
+      () => els.forEach((el) => el.classList.add("in-view")),
+      5000
+    );
+    return () => {
+      io.disconnect();
+      clearTimeout(t);
+    };
+  }, []);
   return (
     <div className="auth-shell">
       <nav className="public-navbar">
