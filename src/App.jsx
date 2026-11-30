@@ -3115,7 +3115,7 @@ function App() {
   font-size: 28px;
   font-weight: 700;
   margin: 0;
-  color: #0f766e;
+  color: #0511b3;
 `;
 
       brandHeader.appendChild(logo);
@@ -4785,7 +4785,7 @@ function App() {
       logo.style.cssText = "width: 48px; height: 48px; object-fit: contain;";
       const heading = document.createElement("h1");
       heading.textContent = "StudyQue";
-      heading.style.cssText = "font-size: 28px; font-weight: 700; margin: 0; color: #0f766e;";
+      heading.style.cssText = "font-size: 28px; font-weight: 700; margin: 0; color: #0511b3;";
       brandHeader.appendChild(logo);
       brandHeader.appendChild(heading);
       wrapper.appendChild(brandHeader);
@@ -5956,7 +5956,7 @@ function App() {
               style={{
                 margin: "12px auto 0",
                 maxWidth: "850px",
-                color: "#99f6e4",
+                color: "#c5d8ff",
                 fontSize: "17px",
                 fontWeight: 400,
                 fontStyle: "italic",
@@ -6012,7 +6012,7 @@ function App() {
                 viewBox="0 0 24 24"
                 height="40"
                 width="40"
-                fill="#0f766e"
+                fill="#4338ca"
               >
                 <path d="M11,19h2V14.83l1.6,1.6L16,15l-4-4L8,15l1.43,1.4L11,14.83V19ZM6,22q-0.82,0-1.41-0.59T4,20V4Q4,3.17 4.59,2.59T6,2h8l6,6V20q0,0.82-0.59,1.41T18,22H6ZM13,9V4H6V20H18V9H13ZM6,4V9V4V9V20V4Z" />
               </svg>
@@ -6531,7 +6531,7 @@ function App() {
           >
 
             <span className="upload-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="40px" width="40px" fill="#0f766e"><path d="M11,19h2V14.83l1.6,1.6L16,15l-4-4L8,15l1.43,1.4L11,14.83V19ZM6,22q-0.82,0-1.41-0.59T4,20V4Q4,3.17 4.59,2.59T6,2h8l6,6V20q0,0.82-0.59,1.41T18,22H6ZM13,9V4H6V20H18V9H13ZM6,4V9V4V9V20V4Z" /></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="40px" width="40px" fill="#4338ca"><path d="M11,19h2V14.83l1.6,1.6L16,15l-4-4L8,15l1.43,1.4L11,14.83V19ZM6,22q-0.82,0-1.41-0.59T4,20V4Q4,3.17 4.59,2.59T6,2h8l6,6V20q0,0.82-0.59,1.41T18,22H6ZM13,9V4H6V20H18V9H13ZM6,4V9V4V9V20V4Z" /></svg>
             </span>
 
             <strong>
@@ -7028,8 +7028,8 @@ function App() {
                   padding: "8px 10px",
                   borderRadius: "8px",
                   border: "1px solid rgba(255,255,255,0.2)",
-                  background: "#0b2e2a",
-                  color: "#ccfbf1",
+                  background: "#0f1b3d",
+                  color: "#e8eeff",
                   fontSize: "0.9rem",
                   width: "250px",
                   maxWidth: "100%",
@@ -7459,8 +7459,8 @@ function App() {
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: "50%",
-                border: "1px solid rgba(153, 246, 228, 0.55)",
-                background: "linear-gradient(145deg, rgba(13, 148, 136, 0.28), rgba(17, 94, 89, 0.42))",
+                border: "1px solid rgba(147, 197, 253, 0.55)",
+                background: "linear-gradient(145deg, rgba(59, 130, 246, 0.28), rgba(30, 64, 175, 0.42))",
                 color: "#ffffff",
                 fontSize: "24px",
                 fontWeight: 400,
@@ -7623,8 +7623,8 @@ function App() {
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: "50%",
-                border: "1px solid rgba(153, 246, 228, 0.55)",
-                background: "linear-gradient(145deg, rgba(13, 148, 136, 0.28), rgba(17, 94, 89, 0.42))",
+                border: "1px solid rgba(147, 197, 253, 0.55)",
+                background: "linear-gradient(145deg, rgba(59, 130, 246, 0.28), rgba(30, 64, 175, 0.42))",
                 color: "#ffffff",
                 fontSize: "24px",
                 fontWeight: 400,
@@ -7708,8 +7708,8 @@ function App() {
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: "50%",
-                border: "1px solid rgba(153, 246, 228, 0.55)",
-                background: "linear-gradient(145deg, rgba(13, 148, 136, 0.28), rgba(17, 94, 89, 0.42))",
+                border: "1px solid rgba(147, 197, 253, 0.55)",
+                background: "linear-gradient(145deg, rgba(59, 130, 246, 0.28), rgba(30, 64, 175, 0.42))",
                 color: "#ffffff",
                 fontSize: "24px",
                 fontWeight: 400,
