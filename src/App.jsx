@@ -445,25 +445,25 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
         </div>
       </nav>
 
-      <main className="welcome-page">
-        <section className="welcome-hero">
-          <div className="welcome-badge">✦ AI-powered learning</div>
-          <h1>
-            Study smarter,<br />
-            <span>Understand faster.</span>
-          </h1>
-          <p>
-            StudyQue turns your notes, documents and images into summaries,
-            explanations, quizzes, flashcards and an interactive study assistant.
-          </p>
-
-          <div className="welcome-actions">
-            <button type="button" className="primary-auth-button" onClick={onSignup}>
-              Sign Up
-            </button>
-            <button type="button" className="secondary-auth-button" onClick={onLogin}>
-              I already have an account
-            </button>
+      <main className="lp">
+        <section className="lp-hero">
+          <div className="lp-copy">
+            <div className="lp-badge">✦ AI-powered learning</div>
+            <h1>
+              Study smarter,<br />
+              <span>understand faster.</span>
+            </h1>
+            <p>
+              StudyQue turns your notes, documents and images into summaries,
+              explanations, quizzes, flashcards and an interactive study assistant.
+            </p>
+            <div className="lp-actions">
+              <button type="button" className="lp-primary" onClick={onSignup}>
+                Sign Up
+              </button>
+              <button type="button" className="lp-secondary" onClick={onLogin}>
+                I already have an account
+              </button>
             <button type="button" className="download-apk">
               <svg
                 xmlns="http://w3.org"
@@ -478,8 +478,44 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
               </svg>
               <a href="https://drive.google.com/file/d/1qo3fmN5Q5lNlrwNZDYPFpqBLkTdGUjRR/view?usp=sharing" target="_blank" rel="noopener noreferrer"> Android .APK</a>
             </button>
+            </div>
+            <ul className="lp-points">
+              <li>English, Urdu and Arabic summaries</li>
+              <li>PDF, Word, slides and images</li>
+              <li>Lecture audio and video</li>
+            </ul>
           </div>
 
+          <div className="lp-preview" aria-hidden="true">
+            <div className="lp-window">
+              <div className="lp-file">📄 Example: Biology lecture</div>
+              <div className="lp-tabs"><b>Summary</b><span>Quiz</span><span>Flashcards</span></div>
+              <h4>Photosynthesis</h4>
+              <p>Plants use light energy to turn carbon dioxide and water into glucose and oxygen.</p>
+              <div className="lp-line" />
+              <div className="lp-line lp-short" />
+              <div className="lp-question">
+                <small>Quick check</small>
+                <strong>Where does photosynthesis happen?</strong>
+                <span className="lp-right">Chloroplast ✓</span>
+                <span>Mitochondrion</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-section">
+          <h2>How it works</h2>
+          <ol className="lp-steps">
+            <li><b>Add your material</b><span>Paste text, upload a document or image, or transcribe a lecture.</span></li>
+            <li><b>Pick a study tool</b><span>Get a summary, explanation, quiz, flashcards or mind map.</span></li>
+            <li><b>Review and test yourself</b><span>Practise, ask questions and return to it from your history.</span></li>
+          </ol>
+        </section>
+
+        <section className="lp-section">
+          <h2>Everything you need to study</h2>
+          <p className="lp-sub">Select a card to see what it does.</p>
           <div className="feature-grid" id="features">
             {FEATURE_DETAILS.map((feature) => (
               <div
@@ -507,6 +543,12 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
               </div>
             ))}
           </div>
+        </section>
+
+        <section className="lp-cta" id="lp-cta">
+          <h2>Ready for your next exam?</h2>
+          <p>Bring your notes and start studying.</p>
+          <button type="button" onClick={onSignup}>Create your account</button>
         </section>
       </main>
       <RichFooter
