@@ -13553,3 +13553,135 @@ html body .auth-shell .lp-faq details p { margin: 10px 0 0; line-height: 1.6; }
   html body .auth-shell .lp-window h4 { font-size: 17px; }
   html body .auth-shell .lp-flash { min-height: 100px; }
 }
+
+/* ============================================================
+   ROUND 91 — PREMIUM (2026-11-30)
+   Visual pass only. Display type (Plus Jakarta Sans, loaded in
+   index.html), richer color depth, layered shadows, refined
+   buttons/cards, 150-250ms micro-interactions. The indigo
+   navbar (#1e1b4b, square, full-width) and the indigo footer
+   strip are untouched. FAQ (8 items), the "Upload your first
+   lecture" empty state and the generation spinners are kept
+   and styled to match. The converter drop-zone helper text was
+   measured readable in both themes (light #334155 on #f8fafc,
+   dark #cbd5e1 on #16213a) — the old #b9cce5 rule is overridden
+   in both themes, so it is left alone. No sideways scroll was
+   found on any view; overflow-x: clip below is belt-and-braces.
+   ============================================================ */
+
+/* --- 1. No sideways scroll, anywhere --- */
+html, body { overflow-x: clip; }
+
+/* --- 2. Display-type + shadow tokens --- */
+:root {
+  --sf-display: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sf-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 24px -14px rgba(79, 70, 229, 0.22);
+  --sf-shadow-lift: 0 24px 40px -20px rgba(99, 102, 241, 0.5), 0 4px 12px -6px rgba(15, 23, 42, 0.10);
+  --sf-shadow-btn: 0 16px 34px -12px rgba(109, 40, 217, 0.55), 0 2px 6px -2px rgba(79, 70, 229, 0.40);
+  --sf-shadow-btn-hover: 0 22px 42px -14px rgba(109, 40, 217, 0.65), 0 4px 10px -4px rgba(79, 70, 229, 0.45);
+  --sf-ease: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- 3. Welcome (lp): display type --- */
+html body .auth-shell .lp h1 { font-family: var(--sf-display); font-size: clamp(44px, 6vw, 76px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.04; }
+html body .auth-shell .lp h2 { font-family: var(--sf-display); font-size: clamp(30px, 3.6vw, 42px); font-weight: 800; letter-spacing: -0.03em; }
+html body .auth-shell .lp .feature-grid strong { font-size: 17px; letter-spacing: -0.01em; }
+html body .auth-shell .lp-badge { letter-spacing: 0.02em; box-shadow: 0 6px 16px -8px rgba(79, 70, 229, 0.35); }
+
+/* --- 4. Welcome: primary / secondary buttons --- */
+html body .auth-shell .lp-actions .lp-primary { box-shadow: var(--sf-shadow-btn); letter-spacing: 0.01em; transition: transform var(--sf-ease), box-shadow var(--sf-ease); }
+html body .auth-shell .lp-actions .lp-primary:hover { transform: translateY(-2px); box-shadow: var(--sf-shadow-btn-hover); }
+html body .auth-shell .lp-actions .lp-primary:active { transform: translateY(0) scale(0.985); }
+html body .auth-shell .lp-actions .lp-secondary { transition: transform var(--sf-ease), box-shadow var(--sf-ease), border-color var(--sf-ease); }
+html body .auth-shell .lp-actions .lp-secondary:hover { transform: translateY(-1px); border-color: #a5b4fc; box-shadow: 0 10px 22px -12px rgba(79, 70, 229, 0.35); }
+html body .auth-shell .lp-cta button { transition: transform var(--sf-ease), box-shadow var(--sf-ease); }
+html body .auth-shell .lp-cta button:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -14px rgba(0, 0, 0, 0.45); }
+
+/* --- 5. Welcome: cards, steps, preview window, FAQ --- */
+html body .auth-shell .lp .feature-grid > div { box-shadow: var(--sf-shadow-card); }
+html body .auth-shell .lp .feature-grid > div:is(:hover,:focus-visible) { transform: translateY(-4px); box-shadow: var(--sf-shadow-lift); }
+html body .auth-shell .lp-steps li { box-shadow: var(--sf-shadow-card); transition: transform var(--sf-ease), box-shadow var(--sf-ease), border-color var(--sf-ease); }
+html body .auth-shell .lp-steps li:hover { transform: translateY(-3px); box-shadow: var(--sf-shadow-lift); border-color: #c7d2fe; }
+html body .auth-shell .lp-window { box-shadow: 0 24px 48px -24px rgba(15, 23, 42, 0.30); }
+html body .auth-shell .lp-faq details { transition: border-color var(--sf-ease), box-shadow var(--sf-ease), background-color var(--sf-ease); }
+html body .auth-shell .lp-faq details:hover { border-color: #a5b4fc; }
+html body .auth-shell .lp-faq details[open] { background: linear-gradient(135deg, #eef2ff, #f5f3ff); box-shadow: var(--sf-shadow-card); }
+
+/* --- 6. Workspace: display type for page + section headings --- */
+html body .app h1 { font-family: var(--sf-display); font-weight: 800; letter-spacing: -0.025em; }
+html body .app h2 { font-family: var(--sf-display); font-weight: 800; letter-spacing: -0.02em; }
+html body .app .result-content h1, html body .app .result-content h2, html body .app .result-content h3, html body .app .result-content h4 { font-family: var(--sf-display); letter-spacing: -0.02em; }
+
+/* --- 7. Workspace: primary buttons (Generate, empty state, Plans, auth) --- */
+html body .app .generate-button { box-shadow: var(--sf-shadow-btn); letter-spacing: 0.01em; transition: transform var(--sf-ease), box-shadow var(--sf-ease), filter var(--sf-ease); }
+html body .app .generate-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--sf-shadow-btn-hover); filter: brightness(1.03); }
+html body .app .generate-button:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+html body .app .dashboard-empty-state-primary { background: linear-gradient(135deg, #4f46e5, #7c3aed) !important; box-shadow: var(--sf-shadow-btn); letter-spacing: 0.01em; transition: transform var(--sf-ease), box-shadow var(--sf-ease); }
+html body .app .dashboard-empty-state-primary:hover { transform: translateY(-2px); box-shadow: var(--sf-shadow-btn-hover); }
+html body .app .dashboard-empty-state-secondary { transition: transform var(--sf-ease), box-shadow var(--sf-ease), border-color var(--sf-ease); }
+html body .app .dashboard-empty-state-secondary:hover { transform: translateY(-1px); border-color: #a5b4fc; box-shadow: 0 10px 22px -12px rgba(79, 70, 229, 0.35); }
+html body .app .dashboard-empty-state { box-shadow: 0 18px 36px -24px rgba(79, 70, 229, 0.35); }
+html body .app .sf2-plan-button { background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 10px 22px -10px rgba(79, 70, 229, 0.55); letter-spacing: 0.01em; transition: transform var(--sf-ease), box-shadow var(--sf-ease); }
+html body .app .sf2-plan-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 30px -12px rgba(79, 70, 229, 0.6); }
+html body .app .sf2-primary-button { background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 10px 22px -10px rgba(79, 70, 229, 0.55); letter-spacing: 0.01em; transition: transform var(--sf-ease), box-shadow var(--sf-ease); }
+html body .app .sf2-primary-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 30px -12px rgba(79, 70, 229, 0.6); }
+html body .app .sf2-secondary-button { transition: transform var(--sf-ease), box-shadow var(--sf-ease), border-color var(--sf-ease); }
+html body .app .sf2-secondary-button:hover { transform: translateY(-1px); border-color: #a5b4fc; box-shadow: 0 10px 22px -12px rgba(79, 70, 229, 0.35); }
+html body .app .converter-submit-btn { box-shadow: 0 10px 22px -10px rgba(79, 70, 229, 0.55); letter-spacing: 0.01em; transition: transform var(--sf-ease), box-shadow var(--sf-ease); }
+html body .app .converter-submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 30px -12px rgba(79, 70, 229, 0.6); }
+
+/* --- 8. Workspace: mode tiles, stat cards, input card --- */
+html body .app .mode-buttons .mode { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 26px -16px rgba(79, 70, 229, 0.30); }
+html body .app .mode-buttons .mode:hover { box-shadow: 0 20px 34px -18px rgba(99, 102, 241, 0.55) !important; }
+html body .app .mode-buttons .mode > span { background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(168, 85, 247, 0.18)) !important; }
+html body .app .dashboard-stats-grid .dashboard-stat-card { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 18px 32px -22px rgba(79, 70, 229, 0.5) !important; transition: transform var(--sf-ease), box-shadow var(--sf-ease); }
+html body .app .dashboard-stats-grid .dashboard-stat-card:hover { transform: translateY(-2px); box-shadow: 0 24px 40px -22px rgba(79, 70, 229, 0.55) !important; }
+html body .app .input-card { transition: box-shadow var(--sf-ease), border-color var(--sf-ease); }
+
+/* --- 9. Result screens: soften the harsh black card borders, refine type --- */
+html body .app section.result-section, html body .app .result-section.shared-result-viewer { border: 1px solid #e2e8f0 !important; box-shadow: var(--sf-shadow-card); }
+html body .app .transcription-card { border: 1px solid #e2e8f0 !important; box-shadow: var(--sf-shadow-card); }
+html body .app .result-content { font-size: 16.5px; }
+html body .app .flashcard-inner { box-shadow: 0 20px 40px -20px rgba(79, 70, 229, 0.45), 0 2px 8px -4px rgba(15, 23, 42, 0.12); }
+html body .app .test-result-card { border: 1px solid #e2e8f0; box-shadow: var(--sf-shadow-card); }
+html body .app .quiz-options-modal { box-shadow: 0 32px 64px -24px rgba(15, 23, 42, 0.35); }
+
+/* --- 10. Planner / Plans / Settings cards --- */
+html body .app .sf-planner-card { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 16px 32px -20px rgba(79, 70, 229, 0.35); transition: transform var(--sf-ease), box-shadow var(--sf-ease), border-color var(--sf-ease); }
+html body .app .sf-planner-card:hover { transform: translateY(-2px); box-shadow: var(--sf-shadow-lift); border-color: #c7d2fe; }
+html body .app .sf-planner-empty { box-shadow: var(--sf-shadow-card); }
+html body .app .sf-planner-progress-fill { background: linear-gradient(90deg, #4f46e5, #8b5cf6, #a855f7); }
+html body .app .sf2-plan-card { box-shadow: var(--sf-shadow-card); transition: transform var(--sf-ease), box-shadow var(--sf-ease), border-color var(--sf-ease); }
+html body .app .sf2-plan-card:hover { transform: translateY(-3px); box-shadow: var(--sf-shadow-lift); }
+html body .app .sf2-plan-card-pro { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 20px 40px -18px rgba(109, 40, 217, 0.5); }
+html body .app .sf2-plan-price { font-family: var(--sf-display); font-size: 24px; letter-spacing: -0.02em; }
+html body .app .sf2-settings-section { box-shadow: var(--sf-shadow-card); }
+
+/* --- 11. Auth (login / signup) --- */
+html body .auth-shell .auth-card :is(h1, h2) { font-family: var(--sf-display); font-weight: 800; letter-spacing: -0.03em; }
+html body .auth-shell .auth-card .primary-auth-button { box-shadow: var(--sf-shadow-btn); letter-spacing: 0.01em; transition: transform var(--sf-ease), box-shadow var(--sf-ease); }
+html body .auth-shell .auth-card .primary-auth-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--sf-shadow-btn-hover); }
+html body .auth-shell .auth-card .sf2-google-button { transition: transform var(--sf-ease), box-shadow var(--sf-ease), border-color var(--sf-ease); }
+html body .auth-shell .auth-card .sf2-google-button:hover { transform: translateY(-1px); border-color: #a5b4fc; box-shadow: 0 10px 22px -12px rgba(79, 70, 229, 0.35); }
+
+/* --- 12. Dark mode: elevated surfaces, deeper shadows --- */
+html[data-theme="dark"] body .auth-shell .lp .feature-grid > div { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 26px -16px rgba(0, 0, 0, 0.6); }
+html[data-theme="dark"] body .auth-shell .lp .feature-grid > div:is(:hover,:focus-visible) { box-shadow: 0 24px 40px -20px rgba(0, 0, 0, 0.75); }
+html[data-theme="dark"] body .auth-shell .lp-steps li { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 26px -16px rgba(0, 0, 0, 0.6); }
+html[data-theme="dark"] body .auth-shell .lp-steps li:hover { box-shadow: 0 24px 40px -20px rgba(0, 0, 0, 0.75); border-color: #4f46e5; }
+html[data-theme="dark"] body .auth-shell .lp-window { box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6); }
+html[data-theme="dark"] body .auth-shell .lp-faq details[open] { background: rgba(99, 102, 241, 0.14); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 26px -16px rgba(0, 0, 0, 0.6); }
+html[data-theme="dark"] body .app .mode-buttons .mode { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 26px -16px rgba(0, 0, 0, 0.6); }
+html[data-theme="dark"] body .app .mode-buttons .mode:hover { box-shadow: 0 20px 34px -18px rgba(0, 0, 0, 0.7) !important; }
+html[data-theme="dark"] body .app .dashboard-stats-grid .dashboard-stat-card { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 32px -22px rgba(0, 0, 0, 0.65) !important; }
+html[data-theme="dark"] body .app .dashboard-stats-grid .dashboard-stat-card:hover { box-shadow: 0 24px 40px -22px rgba(0, 0, 0, 0.7) !important; }
+html[data-theme="dark"] body .app section.result-section, html[data-theme="dark"] body .app .result-section.shared-result-viewer, html[data-theme="dark"] body .app .transcription-card { border-color: #2c3457 !important; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 20px 40px -24px rgba(0, 0, 0, 0.65); }
+html[data-theme="dark"] body .app .sf-planner-card, html[data-theme="dark"] body .app .sf2-plan-card, html[data-theme="dark"] body .app .sf2-settings-section, html[data-theme="dark"] body .app .test-result-card, html[data-theme="dark"] body .app .sf-planner-empty { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 32px -20px rgba(0, 0, 0, 0.65); }
+html[data-theme="dark"] body .app .dashboard-empty-state { box-shadow: 0 18px 36px -24px rgba(0, 0, 0, 0.6); }
+
+/* --- 13. Reduced motion: new transitions off --- */
+@media (prefers-reduced-motion: reduce) {
+  html body .auth-shell .lp :is(.lp-primary, .lp-secondary, .feature-grid > div, .lp-steps li, .lp-faq details, .lp-cta button),
+  html body .app :is(.generate-button, .mode-buttons .mode, .dashboard-stat-card, .sf-planner-card, .sf2-plan-card, .sf2-plan-button, .sf2-primary-button, .sf2-secondary-button, .converter-submit-btn, .dashboard-empty-state-primary, .dashboard-empty-state-secondary),
+  html body .auth-shell .auth-card :is(.primary-auth-button, .sf2-google-button) { transition: none; }
+}
