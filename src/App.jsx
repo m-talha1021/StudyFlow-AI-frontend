@@ -746,6 +746,12 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
 
           <ExampleCard />
           </div>
+          <ul className="lp-stats" aria-label="StudyQue at a glance">
+            <li><strong>13</strong><span>study tools</span></li>
+            <li><strong>3</strong><span>languages</span></li>
+            <li><strong>6</strong><span>file types</span></li>
+            <li><strong>5</strong><span>free AI calls a day</span></li>
+          </ul>
         </section>
 
         <section className="lp-section">
@@ -1600,6 +1606,31 @@ function ThemeToggle({ theme, onToggle, className = "theme-toggle-button", label
 // ========================================================
 // APP
 // ========================================================
+
+// ROUND 96: counts a numeric stat value up from 0 on mount (700ms
+// ease-out). Non-numbers (e.g. the rank emoji) render as-is, and
+// reduced-motion users get the final value immediately.
+function AnimatedNumber({ value }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (typeof value !== "number") return undefined;
+    if (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setN(value);
+      return undefined;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const dur = 700;
+    const tick = (t) => {
+      const p = Math.min(1, (t - start) / dur);
+      setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{typeof value === "number" ? n : value}</>;
+}
 
 function App() {
   // ========================================================
@@ -6166,7 +6197,7 @@ function App() {
                           </span>
                         </div>
 
-                        <strong>{stat.value}</strong>
+                        <strong><AnimatedNumber value={stat.value} /></strong>
 
                         <p>{stat.text}</p>
 

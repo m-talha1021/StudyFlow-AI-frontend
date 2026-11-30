@@ -14137,3 +14137,258 @@ html body .auth-shell .lp-badge { display: block; width: max-content; margin: 0 
 @media (max-width: 700px) {
   html body .auth-shell .lp-hero-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
 }
+
+/* ============================================================
+   ROUND 96 (2026-11-30): bold & modern UI innovation for
+   market launch. Glass cards, a living hero (drifting orbs,
+   floating example card, shimmer headline, stats strip),
+   richer tiles / dashboard / results, consistent polish on
+   Plans / Settings / Planner / Auth. CSS + tiny JS only
+   (AnimatedNumber in App.jsx); no new fonts, no new assets,
+   no behavior change, indigo identity kept. Every animation
+   is guarded by prefers-reduced-motion.
+   ============================================================ */
+
+/* --- 0. Motion keyframes --- */
+@keyframes r96-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+@keyframes r96-orb { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(26px, -16px, 0) scale(1.07); } }
+@keyframes r96-shimmer { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@keyframes r96-pop { from { opacity: 0; transform: translateY(6px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes r96-badge-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.22); } 50% { box-shadow: 0 0 0 7px rgba(99, 102, 241, 0); } }
+
+/* --- 1. Hero: drifting orbs, shimmer headline, floating card,
+   pulsing badge, animated welcome banner, shimmer rank fill,
+   popping stat values (motion only, no-preference). --- */
+@media (prefers-reduced-motion: no-preference) {
+  html body .auth-shell .lp-hero::after {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(420px 260px at 16% 16%, rgba(168, 85, 247, 0.15), transparent 62%),
+      radial-gradient(380px 260px at 86% 80%, rgba(59, 130, 246, 0.13), transparent 62%);
+    animation: r96-orb 16s ease-in-out infinite alternate;
+  }
+  html[data-theme="dark"] body .auth-shell .lp-hero::after {
+    background:
+      radial-gradient(420px 260px at 16% 16%, rgba(168, 85, 247, 0.26), transparent 62%),
+      radial-gradient(380px 260px at 86% 80%, rgba(59, 130, 246, 0.20), transparent 62%);
+  }
+  html body .auth-shell .lp h1 span { background-size: 200% auto; animation: r96-shimmer 7s ease-in-out infinite alternate; }
+  /* Float via the `translate` property (not transform) so it never
+     fights the sf-reveal entrance, which animates transform; the
+     .in-view rule re-declares both animations together. */
+  html body .auth-shell .lp-preview { animation: r96-float 7s ease-in-out infinite; }
+  /* :is() carries .feature-grid > div's (0,1,1) so this ties the
+     Round 92 reveal rule's specificity and wins on source order. */
+  html.sf-reveal-on body .auth-shell .lp :is(.lp-preview, .feature-grid > div).in-view { animation: sf-reveal 0.7s var(--sf-ease-out) backwards, r96-float 7s ease-in-out 0.8s infinite; }
+  html body .auth-shell .lp-badge { animation: r96-badge-pulse 3.4s ease-in-out infinite; }
+  html body .app section.dashboard-section > div.dashboard-welcome {
+    /* !important + section/div in the selector: beats the 13471
+       gradient and the dark 12175 shorthand (0,3,3) that resets
+       background-size to auto. */
+    background-image: linear-gradient(120deg, #4c1d95, #6d28d9 45%, #4338ca) !important;
+    background-size: 200% auto !important;
+    animation: r96-shimmer 9s ease-in-out infinite alternate;
+  }
+  html[data-theme="dark"] body .app section.dashboard-section > div.dashboard-welcome {
+    background-image: linear-gradient(120deg, #312e81, #4c1d95 45%, #4338ca) !important;
+    background-size: 200% auto !important;
+  }
+  /* Also retires the last pink accent: the rank fill was violet->pink. */
+  html body .app .dashboard-rank-progress-track span {
+    background: linear-gradient(90deg, #4f46e5, #7c3aed, #a855f7) !important;
+    background-size: 200% auto;
+    animation: r96-shimmer 4s linear infinite;
+  }
+  html body .app .dashboard-stat-card strong { animation: r96-pop 0.5s var(--sf-ease-out) backwards; }
+}
+
+/* --- 2. Primary button: shine sweep on hover --- */
+html body .auth-shell .lp-actions .lp-primary { position: relative; overflow: hidden; }
+html body .auth-shell .lp-actions .lp-primary::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 50%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: skewX(-20deg); pointer-events: none;
+  transition: left 0.55s ease;
+}
+html body .auth-shell .lp-actions .lp-primary:hover::after { left: 130%; }
+
+/* --- 3. Stats strip under the hero (real facts only: 13 tools in
+   FEATURE_DETAILS, 3 languages, 6 file types, 5 free AI calls/day). --- */
+html body .auth-shell .lp-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 40px 0 0; padding: 0; list-style: none; }
+html body .auth-shell .lp-stats li { display: flex; align-items: baseline; gap: 8px; padding: 12px 20px; border-radius: 999px; background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 10px 22px -12px rgba(79, 70, 229, 0.35); }
+html body .auth-shell .lp-stats li strong { font-family: var(--sf-display); font-size: 18px; font-weight: 800; color: #4f46e5 !important; -webkit-text-fill-color: #4f46e5; letter-spacing: -0.02em; }
+html body .auth-shell .lp-stats li span { font-size: 13.5px; color: var(--lp-soft) !important; -webkit-text-fill-color: var(--lp-soft); }
+html[data-theme="dark"] body .auth-shell .lp-stats li { background: rgba(30, 38, 68, 0.66); border-color: rgba(129, 140, 248, 0.30); box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.6); }
+html[data-theme="dark"] body .auth-shell .lp-stats li strong { color: #a5b4fc !important; -webkit-text-fill-color: #a5b4fc; }
+
+/* --- 4. Section headings: gradient underline --- */
+html body .auth-shell .lp-section h2::after { content: ""; display: block; width: 56px; height: 4px; margin: 14px auto 0; border-radius: 4px; background: linear-gradient(90deg, #4f46e5, #7c3aed); }
+html[data-theme="dark"] body .auth-shell .lp-section h2::after { background: linear-gradient(90deg, #818cf8, #a78bfa); }
+
+/* --- 5. Feature cards + steps: glass, gradient top accent on hover --- */
+html body .auth-shell .lp .feature-grid > div {
+  position: relative;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.62)) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 18px 34px -20px rgba(79, 70, 229, 0.30);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background-color 0.2s;
+}
+html body .auth-shell .lp .feature-grid > div::before {
+  content: ""; position: absolute; top: 0; left: 22px; right: 22px; height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed, #a855f7);
+  opacity: 0; transition: opacity 0.2s;
+}
+html body .auth-shell .lp .feature-grid > div:hover { transform: translateY(-4px); border-color: rgba(165, 180, 252, 0.9) !important; box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 28px 46px -20px rgba(79, 70, 229, 0.45); }
+html body .auth-shell .lp .feature-grid > div:hover::before { opacity: 1; }
+html[data-theme="dark"] body .auth-shell .lp .feature-grid > div {
+  background: linear-gradient(160deg, rgba(38, 46, 84, 0.72), rgba(21, 27, 49, 0.60)) !important;
+  border: 1px solid rgba(129, 140, 248, 0.28) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 34px -20px rgba(0, 0, 0, 0.65);
+}
+html[data-theme="dark"] body .auth-shell .lp .feature-grid > div:hover { border-color: rgba(129, 140, 248, 0.6) !important; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 28px 46px -20px rgba(0, 0, 0, 0.75); }
+html body .auth-shell .lp-steps li {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.62)) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+}
+html[data-theme="dark"] body .auth-shell .lp-steps li {
+  background: linear-gradient(160deg, rgba(38, 46, 84, 0.72), rgba(21, 27, 49, 0.60)) !important;
+  border: 1px solid rgba(129, 140, 248, 0.28) !important;
+}
+
+/* --- 6. Mode tiles: glass, stronger hover glow, icon chip pop.
+   Scoped to :not(.active) so the selected tile keeps its own
+   treatment (light tint + ring, dark pure black). --- */
+html body .app .mode-buttons .mode:not(.active) {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.68)) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 14px 28px -18px rgba(79, 70, 229, 0.28);
+}
+html body .app .mode-buttons .mode:not(.active):hover {
+  border-color: #a5b4fc !important;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 38px -18px rgba(79, 70, 229, 0.5);
+}
+html body .app .mode-buttons .mode > span { transition: transform 0.2s var(--sf-ease); }
+html body .app .mode-buttons .mode:hover > span { transform: scale(1.1) rotate(-4deg); }
+html body .app .mode-buttons .mode.active { box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18), 0 18px 34px -16px rgba(79, 70, 229, 0.55) !important; }
+/* Doubled classes below beat the Round 92 dark :is() top-highlight
+   rule (0,4,3), which would otherwise replace every dark glass
+   gradient with its faint white fade. */
+html[data-theme="dark"] body .app .mode-buttons .mode.mode:not(.active) {
+  background: linear-gradient(160deg, rgba(38, 46, 84, 0.70), rgba(21, 27, 49, 0.55)) !important;
+  border: 1px solid rgba(129, 140, 248, 0.30) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 28px -18px rgba(0, 0, 0, 0.65);
+}
+html[data-theme="dark"] body .app .mode-buttons .mode.mode:not(.active):hover { border-color: rgba(129, 140, 248, 0.6) !important; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 22px 38px -18px rgba(0, 0, 0, 0.75); }
+html[data-theme="dark"] body .app .mode-buttons .mode.active { background: #000 !important; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25), 0 18px 34px -16px rgba(0, 0, 0, 0.8) !important; }
+
+/* --- 7. Stat cards: glass --- */
+html body .app .dashboard-stat-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.68)) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 14px 28px -18px rgba(79, 70, 229, 0.28);
+}
+html[data-theme="dark"] body .app .dashboard-stat-card.dashboard-stat-card {
+  background: linear-gradient(160deg, rgba(38, 46, 84, 0.70), rgba(21, 27, 49, 0.55)) !important;
+  border: 1px solid rgba(129, 140, 248, 0.30) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 28px -18px rgba(0, 0, 0, 0.65);
+}
+
+/* --- 8. Result screens: gradient accent bar, rhythm, chip, lift --- */
+html body .app .result-section { position: relative; }
+html body .app .result-section::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed, #a855f7);
+}
+html body .app .result-header .result-icon {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.20), rgba(168, 85, 247, 0.20)) !important;
+  border: 1px solid rgba(99, 102, 241, 0.30);
+  box-shadow: 0 6px 14px -8px rgba(79, 70, 229, 0.45);
+}
+html body .app .result-content { line-height: 1.75; }
+html body .app .result-content p { margin: 0 0 14px; }
+html body .app .result-actions button, html body .app .result-actions a { transition: transform var(--sf-ease), box-shadow var(--sf-ease); }
+html body .app .result-actions button:hover, html body .app .result-actions a:hover { transform: translateY(-1px); }
+
+/* --- 9. Plans / Settings / Planner / Auth: same glass language.
+   The Free card keeps its 2px indigo border; only the Pro card
+   gets the gradient border (padding-box trick, radius-safe). --- */
+html body .app .sf2-plan-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.68)) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 16px 30px -20px rgba(79, 70, 229, 0.28);
+  transition: transform var(--sf-ease), box-shadow var(--sf-ease), border-color var(--sf-ease);
+}
+html body .app .sf2-plan-card:not(.sf2-plan-card-public):hover { transform: translateY(-3px); border-color: rgba(165, 180, 252, 0.9) !important; box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 24px 40px -20px rgba(79, 70, 229, 0.45); }
+html body .app .sf2-plan-card-public { border: 2px solid #4f46e5 !important; }
+html body .app .sf2-plan-card-pro {
+  border: 1px solid transparent !important;
+  background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #4f46e5, #7c3aed, #a855f7) border-box !important;
+  box-shadow: 0 20px 44px -20px rgba(79, 70, 229, 0.55);
+}
+html[data-theme="dark"] body .app .sf2-plan-card.sf2-plan-card {
+  background: linear-gradient(160deg, rgba(38, 46, 84, 0.70), rgba(21, 27, 49, 0.55)) !important;
+  border: 1px solid rgba(129, 140, 248, 0.30) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 30px -20px rgba(0, 0, 0, 0.65);
+}
+html[data-theme="dark"] body .app .sf2-plan-card.sf2-plan-card:not(.sf2-plan-card-public):hover { border-color: rgba(129, 140, 248, 0.6) !important; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 24px 40px -20px rgba(0, 0, 0, 0.75); }
+html[data-theme="dark"] body .app .sf2-plan-card.sf2-plan-card-pro {
+  border: 1px solid transparent !important;
+  background: linear-gradient(#151b31, #151b31) padding-box, linear-gradient(135deg, #818cf8, #a78bfa, #c084fc) border-box !important;
+  box-shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.7);
+}
+html body .app .sf2-settings-section {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.68)) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 16px 30px -20px rgba(79, 70, 229, 0.25);
+}
+html[data-theme="dark"] body .app .sf2-settings-section.sf2-settings-section {
+  background: linear-gradient(160deg, rgba(38, 46, 84, 0.70), rgba(21, 27, 49, 0.55)) !important;
+  border: 1px solid rgba(129, 140, 248, 0.30) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 30px -20px rgba(0, 0, 0, 0.65);
+}
+html body .app .sf-planner-card, html body .app .sf-planner-form {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.68)) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 16px 30px -20px rgba(79, 70, 229, 0.25);
+}
+html body .app .sf-planner-card { transition: transform var(--sf-ease), box-shadow var(--sf-ease), border-color var(--sf-ease); }
+html body .app .sf-planner-card:hover { transform: translateY(-3px); border-color: rgba(165, 180, 252, 0.9) !important; box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 24px 40px -20px rgba(79, 70, 229, 0.45); }
+html[data-theme="dark"] body .app .sf-planner-card.sf-planner-card, html[data-theme="dark"] body .app .sf-planner-form.sf-planner-form {
+  background: linear-gradient(160deg, rgba(38, 46, 84, 0.70), rgba(21, 27, 49, 0.55)) !important;
+  border: 1px solid rgba(129, 140, 248, 0.30) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 30px -20px rgba(0, 0, 0, 0.65);
+}
+html[data-theme="dark"] body .app .sf-planner-card.sf-planner-card:hover { border-color: rgba(129, 140, 248, 0.6) !important; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 24px 40px -20px rgba(0, 0, 0, 0.75); }
+html body .auth-shell .auth-card { box-shadow: 0 30px 70px -30px rgba(49, 46, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important; }
+html[data-theme="dark"] body .auth-shell .auth-card { box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important; }
+
+/* --- 10. Reduced motion: all Round 96 motion off --- */
+@media (prefers-reduced-motion: reduce) {
+  html body .auth-shell .lp-hero::after,
+  html body .auth-shell .lp-preview,
+  html.sf-reveal-on body .auth-shell .lp .lp-preview.in-view,
+  html body .auth-shell .lp h1 span,
+  html body .auth-shell .lp-badge,
+  html body .app .dashboard-section > .dashboard-welcome,
+  html body .app .dashboard-rank-progress-track span,
+  html body .app .dashboard-stat-card strong { animation: none !important; }
+  html body .auth-shell .lp-actions .lp-primary::after { transition: none; }
+  html body .auth-shell .lp .feature-grid > div::before { transition: none; }
+  html body .app .mode-buttons .mode > span { transition: none; }
+}
