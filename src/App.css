@@ -14115,3 +14115,25 @@ html[data-theme="dark"] body .auth-shell .lp-hero::before {
 html body .auth-shell .lp-section::before {
   width: 100%;
 }
+
+/* ============================================================
+   ROUND 95 FIX (2026-11-30): "AI-powered learning" badge centered
+   on the SCREEN, not just in the left column. The badge is now a
+   direct child of .lp-hero in its own full-width row (App.jsx),
+   above a new .lp-hero-grid wrapper that carries the old 2-column
+   grid (1.1fr / .9fr, 56px gap, vertically centered). .lp-hero
+   itself is display:block; its padding (72px top desktop, 36px
+   mobile) stays. The badge's bottom margin is 0 because the h1's
+   20px top margin already provides the badge-to-headline gap —
+   the same 20px as before. At mobile the hero is one column, so
+   screen-center and column-center coincide there too.
+   ============================================================ */
+html body .auth-shell .lp-hero { display: block; }
+html body .auth-shell .lp-hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
+html body .auth-shell .lp-badge { display: block; width: max-content; margin: 0 auto; }
+@media (max-width: 920px) {
+  html body .auth-shell .lp-hero-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  html body .auth-shell .lp-hero-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+}

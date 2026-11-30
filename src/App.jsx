@@ -704,8 +704,9 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
 
       <main className="lp">
         <section className="lp-hero">
+          <div className="lp-badge">✦ AI-powered learning</div>
+          <div className="lp-hero-grid">
           <div className="lp-copy">
-            <div className="lp-badge">✦ AI-powered learning</div>
             <h1>
               Study smarter,<br />
               <span>understand faster.</span>
@@ -744,6 +745,7 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
           </div>
 
           <ExampleCard />
+          </div>
         </section>
 
         <section className="lp-section">
