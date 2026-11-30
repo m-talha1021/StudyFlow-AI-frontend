@@ -350,7 +350,7 @@ const MindMap = forwardRef(function MindMap({ tree, collapsedOverride = null }, 
 
         // Connector curves.
         const linkCs = linkEl ? getComputedStyle(linkEl) : null;
-        ctx.strokeStyle = (linkCs && linkCs.stroke) || "#a5b4fc";
+        ctx.strokeStyle = (linkCs && linkCs.stroke) || "#5eead4";
         ctx.lineWidth = parseFloat((linkCs && linkCs.strokeWidth) || "2") || 2;
         ctx.lineCap = "round";
         for (const link of fullLayout.links) {
@@ -375,7 +375,7 @@ const MindMap = forwardRef(function MindMap({ tree, collapsedOverride = null }, 
 
           // Fill (solid, or the root node's indigo gradient).
           ctx.save();
-          ctx.shadowColor = "rgba(30, 27, 75, 0.08)";
+          ctx.shadowColor = "rgba(4, 47, 46, 0.08)";
           ctx.shadowBlur = 8;
           ctx.shadowOffsetY = 2;
           roundRectPath(ctx, node.x, node.y, node.width, NODE_HEIGHT, 12);

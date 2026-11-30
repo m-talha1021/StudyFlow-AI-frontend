@@ -179,7 +179,7 @@ export function DashboardAnalytics({
             height="48"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#4f46e5"
+            stroke="#0d9488"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"

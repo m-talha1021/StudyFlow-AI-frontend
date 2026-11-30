@@ -438,7 +438,7 @@ export function StudyPlannerPage({ user, onBack }) {
                 height="56"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#4f46e5"
+                stroke="#0d9488"
                 strokeWidth="1.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"

@@ -37,7 +37,7 @@ function FirebaseSetupNeeded() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#1e1b4b',
+        background: '#042f2e',
         color: '#ffffff',
         fontFamily: 'system-ui, -apple-system, sans-serif',
         padding: '24px',
