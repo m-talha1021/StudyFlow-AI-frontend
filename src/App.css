@@ -237,12 +237,6 @@ textarea::placeholder {
 
   flex: 1;
 
-  background:
-    rgba(255,
-      255,
-      255,
-      0.08);
-
 }
 
 
@@ -1640,61 +1634,30 @@ footer h3 {
   box-shadow: 0 13px 30px rgba(139, 69, 232, 0.38);
 }
 
-.welcome-hero {
-  width: min(1050px, 100%);
-  text-align: center;
-}
-
-.welcome-badge {
-  display: inline-flex;
-  padding: 8px 14px;
-  font-size: 13px;
-}
-
-.welcome-hero h1 {
-  margin: 22px 0 16px;
-  font-size: clamp(48px, 7vw, 88px);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-}
 
 
 
-.welcome-hero > p {
-  max-width: 700px;
-  margin: 0 auto;
-  font-size: 18px;
-  line-height: 1.7;
-}
 
-.welcome-actions {
-  margin: 30px 0 50px;
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
 
-.primary-auth-button,
-.secondary-auth-button {
-  border-radius: 14px;
+
+
+
+
+
+
+
+.primary-auth-button{
   padding: 13px 21px;
   font: inherit;
-  font-weight: 750;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 
 
-.secondary-auth-button {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #fff;
-  background: rgba(255, 255, 255, 0.05);
-}
 
-.primary-auth-button:hover,
-.secondary-auth-button:hover {
+
+.primary-auth-button:hover{
   transform: translateY(-2px);
 }
 
@@ -1938,17 +1901,11 @@ footer h3 {
     padding: 9px 12px;
   }
 
-  .welcome-page {
-    padding-top: 45px;
-  }
+  
 
-  .welcome-hero h1 {
-    font-size: 48px;
-  }
+  
 
-  .welcome-hero > p {
-    font-size: 15px;
-  }
+  
 
   
 
@@ -5414,16 +5371,7 @@ body {
    WELCOME / HERO PAGE
    ============================================================ */
 
-.welcome-page {
-  min-height: calc(100vh - 77px);
 
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  padding: 70px 24px 100px;
-  box-sizing: border-box;
-}
 
 /* ============================================================
    NAVBAR
@@ -5802,24 +5750,7 @@ select:focus-visible {
 }
 
 /* Very subtle blue atmosphere behind hero */
-.welcome-page::before {
-  content: "";
 
-  position: absolute;
-  inset: 0;
-
-  pointer-events: none;
-  z-index: -1;
-
-  background:
-    radial-gradient(
-      circle at 70% 45%,
-      rgba(56, 189, 248, 0.07),
-      transparent 28%
-    );
-
-  opacity: 1;
-}
 
 
 /* ---------- Main logged-in application ---------- */
@@ -5987,21 +5918,7 @@ select:focus-visible {
 }
 
 
-.welcome-hero h1 span {
-  background:
-    linear-gradient(
-      90deg,
-      #60A5FA 0%,
-      #3B82F6 48%,
-      #38BDF8 100%
-    );
 
-  -webkit-background-clip: text;
-  background-clip: text;
-
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
 
 /* ============================================================
    GENERIC DASHBOARD CARDS
@@ -6200,27 +6117,7 @@ select:focus {
    SUBTLE BLUE ATMOSPHERE
    ============================================================ */
 
-.welcome-page::after {
-  content: "";
 
-  position: absolute;
-
-  width: 700px;
-  height: 500px;
-
-  right: -250px;
-  top: 180px;
-
-  background:
-    radial-gradient(
-      circle,
-      rgba(56, 189, 248, 0.07),
-      transparent 68%
-    );
-
-  pointer-events: none;
-  z-index: -1;
-}
 /* =========================================================
    LOGGED-IN FOOTER — FIXED GRADIENT
    ========================================================= */
@@ -7853,60 +7750,23 @@ footer p {
     flex-direction: column;
 }
 
-.welcome-page {
-    flex: 1;
-    width: 100%;
-}
+
 
 
 /* Compact public footer */
-.public-footer {
-    width: 100%;
-    padding: 3px 7px;
-    min-height: unset;
-    height: auto;
 
-    display: flex;
-    justify-content: center;
-
-    text-align: center;
-    box-sizing: border-box;
-
-    background: #08152b;
-    color: #ffffff;
-}
 
 /* Footer text */
-.public-footer p,
-.public-footer .public-footer-credit,
-.public-footer strong {
-    color: #ffffff;
-    margin: 0;
-    padding: 15px 12px;
 
-    font-size: 15px;
-    font-weight: bold;
-    line-height: 1.2;
-    text-align: center;
-}
 
 /* Small gap between copyright and developer credit */
-.public-footer .public-footer-credit {
-    margin-top: 2px;
-}
+
 
 /* Mobile */
 @media (max-width: 600px) {
-    .public-footer {
-        padding: 6px 7px;
-    }
+    
 
-    .public-footer p,
-    .public-footer .public-footer-credit {
-        font-size: 15px;
-        font-weight: bold;
-        line-height: 1.15;
-    }
+    
 }
 
 /* FIX: Restore vertical scrolling on mobile */
@@ -7940,17 +7800,9 @@ footer p {
     flex-direction: column !important;
   }
 
-  .welcome-page {
-    flex: 0 0 auto !important;
-    height: auto !important;
-    overflow: visible !important;
-    position: relative !important;
-  }
+  
 
-  .welcome-hero {
-    height: auto !important;
-    overflow: visible !important;
-  }
+  
 
   .public-navbar {
     position: sticky !important;
@@ -7958,11 +7810,7 @@ footer p {
     z-index: 1000 !important;
   }
 
-  .public-footer {
-    position: relative !important;
-    margin-top: 20px !important;
-    flex-shrink: 0 !important;
-  }
+  
 }
 
 /* Fix History header layout on mobile */
@@ -8503,12 +8351,7 @@ body {
 }
 
 /* ---------- 3. TYPOGRAPHY ---------- */
-.app h1,
-.app h2,
-.app h3,
-.app h4,
-.welcome-page h1,
-.auth-card h1 {
+.app h1, .app h2, .app h3, .app h4, .auth-card h1{
   color: var(--sf-ink);
   letter-spacing: -0.02em;
   font-weight: 800;
@@ -8622,20 +8465,9 @@ body {
   color: var(--sf-ink);
 }
 
-.welcome-hero h1,
-.welcome-hero h2 {
-  /* gradient headline text is set in the recolour-safe block below */
-  letter-spacing: -0.02em;
-}
 
-.welcome-badge{
-  background: var(--sf-surface-tint);
-  color: var(--sf-indigo-strong);
-  border: 1px solid #ddd6fe;
-  border-radius: 999px;
-  font-weight: 700;
-  box-shadow: var(--sf-shadow-sm);
-}
+
+
 
 
 
@@ -8644,8 +8476,7 @@ body {
   transition: transform var(--sf-transition), box-shadow var(--sf-transition), border-color var(--sf-transition);
 }
 
-.public-footer, .footer{
-  color: var(--sf-muted);
+.footer{
   border-top: 1px solid var(--sf-border);
   background: transparent;
 }
@@ -8665,11 +8496,7 @@ body {
   color: #ffffff;
 }
 
-.secondary-button,
-.secondary-auth-button,
-.transcription-secondary-button,
-.guess-word-reveal-button,
-.cookie-decline-button {
+.secondary-button, .transcription-secondary-button, .guess-word-reveal-button, .cookie-decline-button{
   background: var(--sf-surface);
   color: var(--sf-indigo-strong);
   border: 1.5px solid var(--sf-border-strong);
@@ -8678,9 +8505,7 @@ body {
   box-shadow: var(--sf-shadow-sm);
 }
 
-.secondary-button:hover,
-.secondary-auth-button:hover,
-.transcription-secondary-button:hover {
+.secondary-button:hover, .transcription-secondary-button:hover{
   border-color: var(--sf-indigo);
   color: var(--sf-indigo);
   background: var(--sf-surface-soft);
@@ -9554,9 +9379,9 @@ body {
 .navbar button:hover * { color: var(--sf-ink) !important; }
 
 
-.public-footer .public-footer-credit { color: var(--sf-ink); }
-.public-footer p { color: var(--sf-ink); }
-.public-footer strong { color: var(--sf-ink); }
+
+
+
 .result-actions .close-result-button { color: var(--sf-ink); }
 .result-actions .share-button { color: var(--sf-ink); }
 
@@ -9566,7 +9391,7 @@ body {
 .test-question-card h3 { color: var(--sf-ink); }
 .test-timer { color: var(--sf-ink); }
 
-.welcome-hero p { color: var(--sf-ink) !important; }
+
 
 footer { color: var(--sf-ink); }
 footer strong { color: var(--sf-ink); }
@@ -9589,7 +9414,7 @@ nav button:hover * { color: var(--sf-ink) !important; }
 .test-progress-row { color: var(--sf-muted); }
 .test-result-card p { color: var(--sf-muted); }
 .test-start-card p { color: var(--sf-muted); }
-.welcome-hero > p { color: var(--sf-muted); }
+
 footer a { color: var(--sf-muted); }
 footer p { color: var(--sf-muted); }
 
@@ -9604,14 +9429,7 @@ footer p { color: var(--sf-muted); }
   color: #ffffff;
 }
 
-.welcome-hero h1,
-.welcome-hero h2 {
-  background: linear-gradient(90deg, #4f46e5, #7c3aed, #c026d3);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
+
 
 /* ---------- 19. RESPONSIVE — TABLET / MOBILE ---------- */
 @media (max-width: 900px) {
@@ -9638,8 +9456,7 @@ footer p { color: var(--sf-muted); }
     border-radius: var(--sf-radius-lg) var(--sf-radius-lg) 0 0;
   }
   .test-navigation-buttons { gap: 10px; }
-  .welcome-actions, .result-actions, .test-result-actions,
-  .transcription-result-actions, .cookie-consent-actions {
+  .result-actions, .test-result-actions, .transcription-result-actions, .cookie-consent-actions{
     flex-wrap: wrap;
   }
 }
@@ -9722,15 +9539,9 @@ html body .dashboard{
 }
 
 /* ---------- 3. Welcome / hero text ---------- */
-.welcome-page {
-  color: #0f172a;
-}
 
-.welcome-hero p,
-.welcome-hero > p,
-.welcome-page .welcome-hero p {
-  color: #475569 !important;
-}
+
+
 
 
 
@@ -9802,25 +9613,13 @@ select option {
 /* ============================================================ */
 
 /* ---------- Welcome section: light background ---------- */
-.welcome-page {
-  background:
-    radial-gradient(760px 460px at 12% -8%, rgba(99, 102, 241, 0.16), transparent 62%),
-    radial-gradient(700px 440px at 95% 0%, rgba(168, 85, 247, 0.12), transparent 60%),
-    linear-gradient(180deg, #fbfbff 0%, #f6f7fb 100%) !important;
-}
 
-.welcome-hero {
-  background: transparent !important;
-}
 
-.welcome-hero h1 {
-  color: #0f172a !important;
-}
 
-.welcome-hero p,
-.welcome-page .welcome-hero p {
-  color: #475569 !important;
-}
+
+
+
+
 
 .auth-shell {
   background:
@@ -9851,8 +9650,7 @@ select option {
 /* ---------- Feature descriptions: darker gray ---------- */
 
 /* ---------- 4. Simple light page backgrounds ---------- */
-.welcome-page,
-.auth-shell {
+.auth-shell{
   background-color: #f6f7fb !important;
   background-image: linear-gradient(180deg, #eef2ff 0%, #f6f7fb 55%) !important;
 }
@@ -9970,26 +9768,26 @@ select option {
 }
 
 /* ---------- 2b. Footer: deep indigo ---------- */
-footer, .public-footer, .footer{
+footer, .footer{
   background: #1e1b4b !important;
   background-color: #1e1b4b !important;
   border-top: 1px solid #312e81 !important;
   color: #c7d2fe !important;
 }
 
-footer p, .public-footer p, .footer p{
+footer p, .footer p{
   color: #c7d2fe !important;
 }
 
-footer strong, .public-footer strong, .footer strong{
+footer strong, .footer strong{
   color: #ffffff !important;
 }
 
-footer a, .public-footer a, .footer a{
+footer a, .footer a{
   color: #a5b4fc !important;
 }
 
-footer a:hover, .public-footer a:hover, .footer a:hover{
+footer a:hover, .footer a:hover{
   color: #ffffff !important;
 }
 
@@ -10275,6 +10073,65 @@ section.dashboard-section > div.dashboard-welcome {
 .dashboard-history-empty {
   background: #f8fafc !important;
   color: #64748b !important;
+}
+
+.dashboard-empty-state {
+  margin: 20px 0 4px;
+  padding: 28px 24px;
+  text-align: center;
+  background: #ffffff !important;
+  border: 1px dashed #c7d2fe !important;
+  border-radius: 16px;
+  color: #0f172a !important;
+}
+.dashboard-empty-state-icon {
+  display: block;
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+.dashboard-empty-state h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+.dashboard-empty-state p {
+  margin: 0 auto 18px;
+  max-width: 520px;
+  line-height: 1.6;
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+}
+.dashboard-empty-state-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.dashboard-empty-state-primary {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dashboard-empty-state-secondary {
+  background: transparent !important;
+  color: #4f46e5 !important;
+  -webkit-text-fill-color: #4f46e5 !important;
+  border: 1px solid #c7d2fe !important;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .dashboard-empty-state {
+    padding: 22px 16px;
+  }
 }
 
 .dashboard-stat-card {
@@ -10681,7 +10538,7 @@ section.result-section,
 
 .sf2-footer-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin: 10px 0 0; font-size: 14px; }
 .sf2-footer-links button { background: none; border: none; cursor: pointer; color: inherit; font-size: inherit; text-decoration: underline; padding: 4px 2px; }
-.sf2-footer-links-dark button { color: #c7d2fe; }
+
 .public-footer .sf2-footer-links button { color: #312e81; }
 .sf2-auth-footer-links { justify-content: center; margin-top: 18px; }
 
@@ -10811,14 +10668,10 @@ section.result-section,
   background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
 }
 
-.public-footer .sf2-footer-links button,
-.sf2-footer-links-dark button,
-.sf2-cookie-policy-link {
+.public-footer .sf2-footer-links button, .sf2-cookie-policy-link{
   color: #fff;
 }
-.public-footer .sf2-footer-links button:hover,
-.sf2-footer-links-dark button:hover,
-.sf2-cookie-policy-link:hover {
+.public-footer .sf2-footer-links button:hover, .sf2-cookie-policy-link:hover{
   color: #e0e7ff;
 }
 
@@ -10903,16 +10756,16 @@ section.result-section,
 
 /* Footer in one row: copyright + links on a single line (desktop).
    Wraps to two lines on narrow screens. */
-.public-footer { flex-direction: row; flex-wrap: wrap; align-items: baseline; }
-.public-footer p { padding: 6px 4px; }
+
+
 .public-footer .sf2-footer-links { margin: 0; }
-footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; }
+footer { display: flex; flex-wrap: wrap; }
 footer p { margin: 0 !important; }
 footer h3 { margin: 0; }
 footer .sf2-footer-links { margin: 0; }
 
 footer { gap: 6px 32px; }
-.public-footer { gap: 4px 28px; }
+
 
 /* Header account area: gear + Logout with breathing room
    now that the user pill is gone. */
@@ -10956,25 +10809,16 @@ textarea.transcription-output { width: 100% !important; max-width: 100% !importa
 }
 
 @media (max-width: 480px) {
-  .public-navbar {
-    padding: 0 10px;
-    gap: 8px;
-  }
+  
   /* Wordmark hides at 480px (was 380px): the logo mark stays, and
      the four buttons gain the room they need to stay on one row. */
   .public-navbar .brand-mark span {
     display: none;
   }
-  .public-navbar .brand-mark img {
-    width: 34px;
-    height: 34px;
-  }
-  .public-nav-actions {
-    gap: 5px;
-  }
+  
+  
   .public-navbar .public-nav-actions .nav-link-button,
   .public-navbar .public-nav-actions .nav-signup-button {
-    padding: 8px 9px;
     font-size: 12px;
   }
 }
@@ -11280,13 +11124,11 @@ textarea.transcription-output { width: 100% !important; max-width: 100% !importa
   }
 }
 
-footer,
-.public-footer {
+footer{
   justify-content: center !important;
 }
 
-footer > p,
-.public-footer > p {
+footer > p{
   margin-left: 0 !important;
   margin-right: 0 !important;
 }
@@ -11501,8 +11343,7 @@ footer > p,
   }
 }
 
-footer,
-.public-footer {
+footer{
   align-items: center !important;
   align-content: center !important;
 }
@@ -12301,24 +12142,15 @@ html[data-theme="dark"] .auth-shell {
     radial-gradient(700px 440px at 95% 0%, rgba(139, 92, 246, 0.2), transparent 60%),
     linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%) !important;
 }
-html[data-theme="dark"] .welcome-page,
-html[data-theme="dark"] .auth-shell {
+html[data-theme="dark"] .auth-shell{
   background-color: #0f172a !important;
   background-image: linear-gradient(180deg, #312e81 0%, #0f172a 55%) !important;
 }
 
 /* --- 2. Welcome / hero / feature cards --- */
-html[data-theme="dark"] .welcome-page {
-  color: #e2e8f0 !important;
-}
-html[data-theme="dark"] .welcome-hero h1 {
-  color: #f8fafc !important;
-}
-html[data-theme="dark"] .welcome-hero p,
-html[data-theme="dark"] .welcome-hero > p,
-html[data-theme="dark"] .welcome-page .welcome-hero p {
-  color: #cbd5e1 !important;
-}
+
+
+
 html[data-theme="dark"] #root section.hero {
   background: transparent !important;
   background-color: transparent !important;
@@ -12408,6 +12240,24 @@ html[data-theme="dark"] .dashboard-flashcard-history-info small, html[data-theme
 html[data-theme="dark"] .dashboard-history-empty {
   background: #16213a !important;
   color: #94a3b8 !important;
+}
+html[data-theme="dark"] .dashboard-empty-state {
+  background: #1e293b !important;
+  border-color: rgba(129, 140, 248, 0.4) !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .dashboard-empty-state h3 {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+html[data-theme="dark"] .dashboard-empty-state p {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
+}
+html[data-theme="dark"] .dashboard-empty-state-secondary {
+  color: #a5b4fc !important;
+  -webkit-text-fill-color: #a5b4fc !important;
+  border-color: rgba(129, 140, 248, 0.4) !important;
 }
 html[data-theme="dark"] .dashboard-stat-card {
   background: #1e293b !important;
@@ -13548,7 +13398,7 @@ html body .auth-shell .lp-actions .lp-secondary { border: 1px solid var(--lp-lin
 html body .auth-shell .lp-points { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 0; margin: 0; list-style: none; font-size: 14px; }
 html body .auth-shell .lp-points li::before { content: "✓ "; color: #10b981; -webkit-text-fill-color: #10b981; font-weight: 800; }
 
-html body .auth-shell .lp-preview { padding: 22px; border-radius: 32px; background: linear-gradient(140deg,#6366f1,#a855f7 55%,#ec4899); box-shadow: 0 40px 70px -35px #6d28d9; }
+html body .auth-shell .lp-preview { background: linear-gradient(140deg,#6366f1,#a855f7 55%,#ec4899); box-shadow: 0 40px 70px -35px #6d28d9; }
 html body .auth-shell .lp-window { padding: 22px; border-radius: 18px; background: var(--lp-card); text-align: left; }
 html body .auth-shell .lp-file { font-size: 13px; font-weight: 700; color: var(--lp-soft); }
 html body .auth-shell .lp-tabs { display: flex; gap: 6px; margin: 14px 0; font-size: 13px; }
@@ -13595,7 +13445,7 @@ html body .auth-shell .lp .lp-cta { background: linear-gradient(135deg,#312e81,#
 html body .auth-shell .lp #features.feature-grid { grid-template-columns: repeat(4,minmax(0,1fr)) !important; width: 100% !important; max-width: none !important; }
 html body .auth-shell .lp #features.feature-grid small { display: block !important; font-size: 13.5px !important; }
 @media (max-width: 920px) { html body .auth-shell .lp #features.feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; } }
-@media (max-width: 560px) { html body .auth-shell .lp #features.feature-grid { grid-template-columns: 1fr !important; } }
+@media (max-width: 560px) {  }
 html body .auth-shell .lp #lp-cta.lp-cta { background-color: #4c1d95 !important; background-image: linear-gradient(135deg,#312e81,#6d28d9) !important; }
 
 /* ============================================================
@@ -13606,8 +13456,8 @@ html[data-theme="dark"] body .app:not(.shared-result-page) { --w-card:#151b31; -
 
 /* Welcome banner */
 html body .app .dashboard-section > .dashboard-welcome {
-  width: min(1100px, 92%); margin: 28px auto 0; padding: 34px 24px; border-radius: 24px; text-align: center;
-  background-color: #4c1d95 !important; background-image: linear-gradient(135deg,#312e81,#6d28d9) !important;
+  width: min(1100px, 92%); margin: 28px auto 0; text-align: center;
+  background-color: #4c1d95 !important;
   box-shadow: 0 24px 48px -28px #6d28d9;
 }
 html body .app .dashboard-section > .dashboard-welcome h2 { margin: 0; font-size: clamp(24px,3.4vw,34px); color: #fff !important; -webkit-text-fill-color: #fff; }
@@ -13616,7 +13466,7 @@ html body .app .dashboard-section > .dashboard-welcome :is(p, em) { color: #e0e7
 /* Compact workspace heading */
 html body .app main.container { padding-top: 12px; }
 html body .app main.container > .hero { padding-top: 22px; padding-bottom: 18px; min-height: 0; }
-html body .app main.container > .hero h1 { font-size: clamp(30px,4.4vw,46px) !important; letter-spacing: -.03em; }
+html body .app main.container > .hero h1 { letter-spacing: -.03em; }
 
 /* Material input */
 html body .app .input-card { border-radius: 24px !important; background: var(--w-card) !important; border: 1px solid var(--w-line) !important; box-shadow: 0 24px 50px -32px rgba(79,70,229,.45) !important; }
@@ -13673,16 +13523,9 @@ html body .app main.container > .hero h1 { font-size: clamp(40px,6.5vw,68px) !im
 #root .app section.hero::before {
   content: "";
   position: absolute;
-  width: 880px;
-  height: 880px;
   max-width: 100%;
   background-image: url("./assets/background.webp");
-  background-size: 400px auto;
   background-repeat: no-repeat;
-  background-position: right top;
-  top: 70%;
-  left: 70%;
-  transform: translate(-70%, -32%);
   z-index: 0;
   pointer-events: none;
 }

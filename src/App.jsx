@@ -454,11 +454,14 @@ function ExampleCard() {
 }
 
 const FAQ_ITEMS = [
+  ["What is StudyQue?", "StudyQue turns your lectures and notes into study material — summaries, quizzes, flashcards, mind maps and practice tests — so you can revise faster."],
+  ["Is StudyQue free?", "Yes. StudyQue is free to use, with daily limits on the Free plan (5 AI generations and 20 transcription minutes a day). A Pro plan with higher limits is coming soon."],
+  ["How does it turn my lecture into study material?", "Paste your notes, upload a file, or transcribe a recording. Pick a tool — Summary, Quiz, Flashcards, Mind Map or Test — and the AI builds it from your material in about a minute."],
   ["What can I upload?", "You can paste text, upload PDF, DOCX, PPTX or image files, or transcribe an audio or video lecture."],
+  ["What happens to my uploads?", "Your files and generated results are saved to your own account only. Nothing is public unless you share it with a link, and you can delete saved results any time."],
   ["Which languages are supported?", "Summaries and explanations work in English, Urdu and Arabic."],
   ["How long can a lecture recording be?", "Lecture transcription supports files up to 100 MB, and long recordings are split automatically."],
-  ["Are there usage limits?", "Yes. The Free plan has daily limits. A Pro plan is coming soon."],
-  ["Is my content public?", "Nothing is public unless you share it with a link."],
+  ["Can I delete my account and my data?", "Yes. Go to Settings and choose Delete account — it removes your account and your saved study content."],
 ];
 
 function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlans, theme, onToggleTheme }) {
@@ -5791,6 +5794,30 @@ function App() {
               </div>
             </div>
 
+            {!dashboardHistoryType && !dashboardLoading && dashboardMaterialsHistory.length === 0 && dashboardFlashcardHistory.length === 0 && dashboardGeneratedHistory.length === 0 && (
+              <div className="dashboard-empty-state" role="status">
+                <span aria-hidden="true" className="dashboard-empty-state-icon">📚</span>
+                <h3>Upload your first lecture</h3>
+                <p>Paste your notes, upload a file, or transcribe a recording — StudyQue will turn it into a summary, quiz and flashcards.</p>
+                <div className="dashboard-empty-state-actions">
+                  <button
+                    type="button"
+                    className="dashboard-empty-state-primary"
+                    onClick={() => document.getElementById("inputcard")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                  >
+                    Upload your first lecture
+                  </button>
+                  <button
+                    type="button"
+                    className="dashboard-empty-state-secondary"
+                    onClick={loadSampleLecture}
+                  >
+                    ✨ Try the sample lecture
+                  </button>
+                </div>
+              </div>
+            )}
+
             {dashboardLoading ? (
               <div>
                 Loading your dashboard...
@@ -6769,10 +6796,10 @@ function App() {
             GENERATED RESULT
         ================================================= */}
 
-        {(result || generating || (mode === "ai-detector" && (aiDetectionReport || aiDetectionChecking || aiDetectionNotice))) && (
+        {(result || generating || (mode === "flashcards" && flashcardsLoading) || (mode === "test" && testLoading) || (mode === "mindmap" && mindmapLoading) || (mode === "ai-detector" && (aiDetectionReport || aiDetectionChecking || aiDetectionNotice))) && (
           <section
             className={
-              (generating && !result) || (mode === "ai-detector" && aiDetectionChecking && !aiDetectionReport)
+              (generating && !result) || ((mode === "flashcards" && flashcardsLoading) || (mode === "test" && testLoading) || (mode === "mindmap" && mindmapLoading)) || (mode === "ai-detector" && aiDetectionChecking && !aiDetectionReport)
                 ? "result-section result-generating-state"
                 : "result-section"
             }
@@ -6977,6 +7004,22 @@ function App() {
                   <strong>Checking if AI-written…</strong>
                   <span className="result-generating-sub">
                     Analysing writing patterns…
+                  </span>
+                </div>
+              )}
+
+              {((mode === "flashcards" && flashcardsLoading) || (mode === "test" && testLoading) || (mode === "mindmap" && mindmapLoading)) && (
+                <div className="result-generating" role="status">
+                  <span className="result-generating-spinner" aria-hidden="true" />
+                  <strong>
+                    {mode === "flashcards"
+                      ? "Generating your flashcards…"
+                      : mode === "test"
+                        ? "Generating your test…"
+                        : "Generating your mind map…"}
+                  </strong>
+                  <span className="result-generating-sub">
+                    Please keep this page open.
                   </span>
                 </div>
               )}
