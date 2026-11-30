@@ -13691,3 +13691,6 @@ html[data-theme="dark"] #root .app section.hero::before { filter: none; opacity:
 /* Keep the whole artwork visible and out of the way of the text */
 #root .app section.hero::before { width: 300px; height: 300px; background-size: contain; background-position: center; top: 50%; left: auto; right: max(0px, calc(50% - 610px)); transform: translateY(-50%); opacity: 0.22; }
 @media (max-width: 1100px) { #root .app section.hero::before { right: 50%; transform: translate(50%,-50%); opacity: 0.1; } }
+
+/* Thinner gradient frame around the example study card */
+html body .auth-shell .lp-preview { padding: 8px !important; border-radius: 24px !important; }
