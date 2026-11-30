@@ -13976,3 +13976,96 @@ html[data-theme="dark"] body .app .sf2-quota-banner .sf2-quota-dismiss { color: 
   html body .app .sf2-quota-banner button { transition: none !important; }
   html.sf-reveal-on body .auth-shell .lp :is(.lp-copy, .lp-preview, .lp-section, .feature-grid > div, .lp-steps li) { opacity: 1 !important; animation: none !important; }
 }
+
+/* ============================================================
+   ROUND 93 — HERO POLISH (2026-11-30)
+   Welcome hero only, from Muhammad's screenshot: the example
+   card's thick gradient border was loud and the card mostly
+   empty; the headline gradient was too saturated (hot pink);
+   the background was a flat wash; three buttons competed;
+   plain green checklist ticks; a big empty band ended the
+   hero. Plus: a back button on the auth card (login + signup).
+   Visual pass only: copy, tab behaviour and the Round 91/92
+   reveal motion are unchanged. No fake content — the Summary
+   key points and the extra Quiz option come from the real
+   sample lecture text (planUtils.js). No floating chips were
+   added: the glow + filled card carry the premium feel
+   without gimmicks.
+   ============================================================ */
+
+/* --- 1. Headline gradient: restrained indigo -> violet, no pink ---
+   NOTE: background-image (not the background shorthand) — the
+   shorthand would reset background-clip: text from the rebuild
+   rule and paint the gradient as a solid block. */
+html body .auth-shell .lp h1 span { background-image: linear-gradient(100deg, #4f46e5, #7c3aed); -webkit-background-clip: text; background-clip: text; }
+html[data-theme="dark"] body .auth-shell .lp h1 span { background-image: linear-gradient(100deg, #818cf8, #a78bfa); -webkit-background-clip: text; background-clip: text; }
+
+/* --- 2. Hero background: richer mesh with depth, pink-free --- */
+html body .auth-shell .lp-hero::before {
+  background:
+    radial-gradient(640px 340px at 10% 0%, rgba(99, 102, 241, 0.17), transparent 62%),
+    radial-gradient(520px 300px at 92% 6%, rgba(139, 92, 246, 0.15), transparent 62%),
+    radial-gradient(560px 300px at 78% 100%, rgba(59, 130, 246, 0.09), transparent 62%),
+    radial-gradient(420px 240px at 28% 100%, rgba(99, 102, 241, 0.08), transparent 62%);
+}
+html[data-theme="dark"] body .auth-shell .lp-hero::before {
+  background:
+    radial-gradient(640px 340px at 10% 0%, rgba(99, 102, 241, 0.28), transparent 62%),
+    radial-gradient(520px 300px at 92% 6%, rgba(139, 92, 246, 0.24), transparent 62%),
+    radial-gradient(560px 300px at 78% 100%, rgba(59, 130, 246, 0.14), transparent 62%),
+    radial-gradient(420px 240px at 28% 100%, rgba(99, 102, 241, 0.12), transparent 62%);
+}
+
+/* --- 3. Tighten the hero's ending so the next section arrives sooner --- */
+html body .auth-shell .lp-hero { padding-bottom: 24px; }
+html body .auth-shell .lp-hero + .lp-section { padding-top: 40px; }
+html body .auth-shell .lp-hero + .lp-section::before { margin-bottom: 28px; }
+
+/* --- 4. Example card: thin refined border + layered shadow + indigo glow --- */
+html body .auth-shell .lp-preview {
+  background: var(--lp-card) !important;
+  border: 1px solid var(--lp-line);
+  padding: 0 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 24px 48px -20px rgba(79, 70, 229, 0.28), 0 0 90px -18px rgba(99, 102, 241, 0.35);
+}
+html[data-theme="dark"] body .auth-shell .lp-preview {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 48px -20px rgba(0, 0, 0, 0.6), 0 0 90px -18px rgba(99, 102, 241, 0.45);
+}
+html body .auth-shell .lp-window {
+  background-color: transparent !important;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- 5. Fill the card: key points, richer quiz, footer meta --- */
+html body .auth-shell .lp-keypoints { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 14px; line-height: 1.55; }
+html body .auth-shell .lp-keypoints li { display: flex; gap: 9px; }
+html body .auth-shell .lp-keypoints li::before { content: ""; flex: 0 0 auto; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+html body .auth-shell .lp-window-foot { margin-top: auto; padding-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--lp-line); font-size: 12.5px; }
+html body .auth-shell .lp-window-mode { padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(168, 85, 247, 0.16)); color: #4f46e5 !important; -webkit-text-fill-color: #4f46e5; font-weight: 700; }
+html[data-theme="dark"] body .auth-shell .lp-window-mode { color: #c7d2fe !important; -webkit-text-fill-color: #c7d2fe; }
+
+/* --- 6. Button hierarchy: primary strongest, secondary ghost, APK tertiary --- */
+html body .auth-shell .lp-actions .lp-primary { background: linear-gradient(135deg, #4f46e5, #7c3aed) !important; }
+html body .auth-shell .lp-actions .lp-secondary { background: transparent !important; box-shadow: none !important; }
+html body .auth-shell .lp-actions .lp-secondary:hover { transform: none; background: rgba(99, 102, 241, 0.06) !important; border-color: #a5b4fc; box-shadow: none; }
+html[data-theme="dark"] body .auth-shell .lp-actions .lp-secondary:hover { border-color: #818cf8; background: rgba(129, 140, 248, 0.12) !important; }
+html body .auth-shell .lp-actions .download-apk { background: transparent !important; border: 1px solid transparent; color: var(--lp-soft) !important; -webkit-text-fill-color: var(--lp-soft); box-shadow: none !important; font-weight: 600; }
+html body .auth-shell .lp-actions .download-apk a { color: var(--lp-soft) !important; -webkit-text-fill-color: var(--lp-soft); }
+html body .auth-shell .lp-actions .download-apk svg { fill: currentColor; stroke: currentColor; }
+html body .auth-shell .lp-actions .download-apk:hover { transform: none; background: rgba(99, 102, 241, 0.06) !important; border-color: var(--lp-line); color: var(--lp-ink) !important; -webkit-text-fill-color: var(--lp-ink); box-shadow: none !important; }
+html body .auth-shell .lp-actions .download-apk:hover a { color: var(--lp-ink) !important; -webkit-text-fill-color: var(--lp-ink); }
+
+/* --- 7. Checklist: indigo check circles instead of plain green ticks --- */
+html body .auth-shell .lp-points li { display: inline-flex; align-items: center; gap: 8px; }
+html body .auth-shell .lp-points li::before { content: "✓"; display: inline-grid; place-items: center; flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: 11px; font-weight: 800; box-shadow: 0 4px 8px -4px rgba(79, 70, 229, 0.5); }
+
+/* --- 8. Auth card back button (login + signup) --- */
+html body .auth-shell .auth-card .auth-back-button { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 18px; padding: 7px 12px 7px 10px; border: 1px solid var(--sf-border); border-radius: 999px; background: transparent; color: var(--sf-muted); font-size: 13px; font-weight: 650; cursor: pointer; transition: border-color var(--sf-ease), background-color var(--sf-ease), color var(--sf-ease), transform var(--sf-ease); }
+html body .auth-shell .auth-card .auth-back-button:hover { border-color: #a5b4fc; background: rgba(99, 102, 241, 0.06); color: var(--sf-ink); transform: translateX(-2px); }
+html[data-theme="dark"] body .auth-shell .auth-card .auth-back-button:hover { border-color: #818cf8; background: rgba(129, 140, 248, 0.12); }
+@media (prefers-reduced-motion: reduce) {
+  html body .auth-shell .auth-card .auth-back-button { transition: none; }
+}

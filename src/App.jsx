@@ -432,7 +432,11 @@ function ExampleCard() {
         </div>
         <h4>Photosynthesis</h4>
         {tab === "Summary" && (
-          <p>Plants use light energy to turn carbon dioxide and water into glucose and oxygen.</p>
+          <ul className="lp-keypoints">
+            <li>Chlorophyll in the chloroplasts absorbs sunlight — mostly blue and red — and reflects green, which is why leaves look green.</li>
+            <li>It runs in two stages: the light reactions split water and release oxygen; the Calvin cycle fixes carbon dioxide into glucose.</li>
+            <li>The rate depends on light, carbon dioxide, temperature and water.</li>
+          </ul>
         )}
         {tab === "Quiz" && (
           <div className="lp-question">
@@ -440,6 +444,7 @@ function ExampleCard() {
             <strong>Where does photosynthesis happen?</strong>
             <span className="lp-right">Chloroplast ✓</span>
             <span>Mitochondrion</span>
+            <span>Nucleus</span>
           </div>
         )}
         {tab === "Flashcards" && (
@@ -448,6 +453,10 @@ function ExampleCard() {
             <small>{flipped ? "Click to see the question" : "Click to see the answer"}</small>
           </button>
         )}
+        <div className="lp-window-foot">
+          <span>Photosynthesis</span>
+          <span className="lp-window-mode">{tab}</span>
+        </div>
       </div>
     </div>
   );
@@ -682,6 +691,9 @@ function AuthPage({ mode, onModeChange, onSubmit, onForgotPassword, loading, err
 
       <main className="auth-page">
         <form className="auth-card" onSubmit={onSubmit}>
+          <button type="button" className="auth-back-button" onClick={() => onModeChange("welcome")}>
+            ← Back
+          </button>
           <div className="auth-card-brand">
             <span>StudyQue</span>
           </div>
