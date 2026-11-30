@@ -416,6 +416,51 @@ function RichFooter({ loggedIn, onTool, onPricing, onFeatures, onFeedback, onPri
   );
 }
 
+function ExampleCard() {
+  const [tab, setTab] = useState("Summary");
+  const [flipped, setFlipped] = useState(false);
+  return (
+    <div className="lp-preview">
+      <div className="lp-window">
+        <div className="lp-file">📄 Example: Biology lecture</div>
+        <div className="lp-tabs">
+          {["Summary", "Quiz", "Flashcards"].map((name) => (
+            <button type="button" key={name} aria-pressed={tab === name} onClick={() => { setTab(name); setFlipped(false); }}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <h4>Photosynthesis</h4>
+        {tab === "Summary" && (
+          <p>Plants use light energy to turn carbon dioxide and water into glucose and oxygen.</p>
+        )}
+        {tab === "Quiz" && (
+          <div className="lp-question">
+            <small>Quick check</small>
+            <strong>Where does photosynthesis happen?</strong>
+            <span className="lp-right">Chloroplast ✓</span>
+            <span>Mitochondrion</span>
+          </div>
+        )}
+        {tab === "Flashcards" && (
+          <button type="button" className="lp-flash" onClick={() => setFlipped(!flipped)}>
+            {flipped ? "Chlorophyll" : "Which pigment absorbs light?"}
+            <small>{flipped ? "Click to see the question" : "Click to see the answer"}</small>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const FAQ_ITEMS = [
+  ["What can I upload?", "You can paste text, upload PDF, DOCX, PPTX or image files, or transcribe an audio or video lecture."],
+  ["Which languages are supported?", "Summaries and explanations work in English, Urdu and Arabic."],
+  ["How long can a lecture recording be?", "Lecture transcription supports files up to 100 MB, and long recordings are split automatically."],
+  ["Are there usage limits?", "Yes. The Free plan has daily limits. A Pro plan is coming soon."],
+  ["Is my content public?", "Nothing is public unless you share it with a link."],
+];
+
 function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlans, theme, onToggleTheme }) {
   const [featureDetail, setFeatureDetail] = useState(null);
   return (
@@ -486,22 +531,7 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
             </ul>
           </div>
 
-          <div className="lp-preview" aria-hidden="true">
-            <div className="lp-window">
-              <div className="lp-file">📄 Example: Biology lecture</div>
-              <div className="lp-tabs"><b>Summary</b><span>Quiz</span><span>Flashcards</span></div>
-              <h4>Photosynthesis</h4>
-              <p>Plants use light energy to turn carbon dioxide and water into glucose and oxygen.</p>
-              <div className="lp-line" />
-              <div className="lp-line lp-short" />
-              <div className="lp-question">
-                <small>Quick check</small>
-                <strong>Where does photosynthesis happen?</strong>
-                <span className="lp-right">Chloroplast ✓</span>
-                <span>Mitochondrion</span>
-              </div>
-            </div>
-          </div>
+          <ExampleCard />
         </section>
 
         <section className="lp-section">
@@ -543,6 +573,16 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
               </div>
             ))}
           </div>
+        </section>
+
+        <section className="lp-section lp-faq">
+          <h2>Questions and answers</h2>
+          {FAQ_ITEMS.map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
         </section>
 
         <section className="lp-cta" id="lp-cta">

@@ -13676,7 +13676,7 @@ html body .app main.container > .hero h1 { font-size: clamp(40px,6.5vw,68px) !im
   width: 880px;
   height: 880px;
   max-width: 100%;
-  background-image: url("./assets/background.png");
+  background-image: url("./assets/background.webp");
   background-size: 400px auto;
   background-repeat: no-repeat;
   background-position: right top;
@@ -13694,3 +13694,19 @@ html[data-theme="dark"] #root .app section.hero::before { filter: none; opacity:
 
 /* Thinner gradient frame around the example study card */
 html body .auth-shell .lp-preview { padding: 8px !important; border-radius: 24px !important; }
+
+/* Clickable example card, FAQ, smaller card on phones */
+html body .auth-shell .lp-tabs > button { cursor: pointer; margin: 0; background: transparent !important; color: var(--lp-soft) !important; -webkit-text-fill-color: var(--lp-soft); font-size: 13px; }
+html body .auth-shell .lp-tabs > button[aria-pressed="true"] { background: #4f46e5 !important; border-color: #4f46e5; color: #fff !important; -webkit-text-fill-color: #fff; }
+html body .auth-shell .lp-window { min-height: 300px; }
+html body .auth-shell .lp-flash { display: grid; gap: 10px; place-content: center; width: 100%; min-height: 150px; padding: 20px; border-radius: 14px; border: 1px solid var(--lp-line); background: rgba(129,140,248,.12) !important; color: var(--lp-ink) !important; -webkit-text-fill-color: var(--lp-ink); font-weight: 700; cursor: pointer; }
+html body .auth-shell .lp-faq { max-width: 760px; margin: 0 auto; }
+html body .auth-shell .lp-faq details { margin-top: 12px; padding: 16px 20px; border-radius: 14px; border: 1px solid var(--lp-line); background: var(--lp-card); text-align: left; }
+html body .auth-shell .lp-faq summary { cursor: pointer; font-weight: 700; color: var(--lp-ink); }
+html body .auth-shell .lp-faq details p { margin: 10px 0 0; line-height: 1.6; }
+@media (max-width: 700px) {
+  html body .auth-shell .lp-window { min-height: 0; padding: 14px; }
+  html body .auth-shell .lp-preview { max-width: 340px !important; }
+  html body .auth-shell .lp-window h4 { font-size: 17px; }
+  html body .auth-shell .lp-flash { min-height: 100px; }
+}
