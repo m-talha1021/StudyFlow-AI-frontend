@@ -14039,3 +14039,79 @@ html[data-theme="dark"] body .auth-shell .auth-card .auth-back-button:hover { bo
 @media (prefers-reduced-motion: reduce) {
   html body .auth-shell .auth-card .auth-back-button { transition: none; }
 }
+
+/* ============================================================
+   ROUND 95 (2026-11-30): mode tile headings bolder + bigger.
+   Same Plus Jakarta Sans display family as the hero/section
+   headings (var(--sf-display), weight 800 — the heaviest loaded
+   weight), tighter tracking for punch. Subtitles untouched
+   (Inter, same sizes). Before: 15px Inter, weight 700.
+   ============================================================ */
+html body .app .mode strong {
+  font-family: var(--sf-display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+@media (max-width: 768px) {
+  html body .app .mode strong { font-size: 17px; }
+}
+@media (max-width: 380px) {
+  /* 14px, not 16px: measured — the 2-column tiles at 375px leave
+     ~86px for the heading, and "Explanation" needs 93px at 16px
+     (87px at 15px), so anything above 14px overflows the tile.
+     Jakarta 800 at 14px is still visibly bolder than the old
+     14px Inter 700. */
+  html body .app .mode strong { font-size: 14px; }
+}
+
+/* --- Hero: center the "AI-powered learning" badge within the left
+   text column (desktop + mobile). Was inline-block, left-aligned. --- */
+html body .auth-shell .lp-badge {
+  display: block;
+  width: max-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* --- Hero: full-bleed lavender background, edge to edge. Diagnosis:
+   the #f7f7fd on .auth-shell (line 13362) never renders — the
+   #root > div.auth-shell ID rule (line ~9843) wins and paints a
+   near-white gradient instead, so the hero band read as white at
+   the sides. Fix scoped to the hero only: the existing mesh
+   ::before (already absolute, inset 0) now bleeds to the viewport
+   edges and carries the lavender #f7f7fd as its base layer under
+   the same mesh gradients. html/body + .auth-shell already have
+   overflow-x: clip, so the 100vw bleed cannot scroll sideways. --- */
+html body .auth-shell .lp-hero::before {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  background:
+    radial-gradient(640px 340px at 10% 0%, rgba(99, 102, 241, 0.17), transparent 62%),
+    radial-gradient(520px 300px at 92% 6%, rgba(139, 92, 246, 0.15), transparent 62%),
+    radial-gradient(560px 300px at 78% 100%, rgba(59, 130, 246, 0.09), transparent 62%),
+    radial-gradient(420px 240px at 28% 100%, rgba(99, 102, 241, 0.08), transparent 62%),
+    #f7f7fd;
+}
+html[data-theme="dark"] body .auth-shell .lp-hero::before {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  background:
+    radial-gradient(640px 340px at 10% 0%, rgba(99, 102, 241, 0.28), transparent 62%),
+    radial-gradient(520px 300px at 92% 6%, rgba(139, 92, 246, 0.24), transparent 62%),
+    radial-gradient(560px 300px at 78% 100%, rgba(59, 130, 246, 0.14), transparent 62%),
+    radial-gradient(420px 240px at 28% 100%, rgba(99, 102, 241, 0.12), transparent 62%),
+    #0b1020;
+}
+
+/* --- Section dividers: full content width. Was a short 120px
+   centered hairline; same gradient, same 1px thickness, now
+   spans the section container edge to edge. --- */
+html body .auth-shell .lp-section::before {
+  width: 100%;
+}
