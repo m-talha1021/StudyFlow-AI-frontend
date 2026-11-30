@@ -13642,3 +13642,6 @@ html body .app .dashboard-stats-grid .dashboard-stat-card :is(h3,p,small) { colo
 html body .app .dashboard-section > .dashboard-welcome { border-radius: 24px !important; border: 0 !important; padding: 34px 24px !important; background-image: linear-gradient(135deg,#312e81,#6d28d9) !important; }
 html body .app .mode-buttons .mode.active small { color: var(--w-soft) !important; }
 html body .app .action-section { padding: 24px !important; border-radius: 24px !important; }
+
+/* Black border around the Study Material card */
+html body .app:not(.shared-result-page) .input-card#inputcard { border: 1px solid #000 !important; }
