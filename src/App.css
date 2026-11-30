@@ -13645,3 +13645,13 @@ html body .app .action-section { padding: 24px !important; border-radius: 24px !
 
 /* Black border around the Study Material card */
 html body .app:not(.shared-result-page) .input-card#inputcard { border: 1px solid #000 !important; }
+
+/* Bigger workspace heading */
+html body .app main.container > .hero h1 { font-size: clamp(40px,6.5vw,68px) !important; line-height: 1.1; }
+
+/* Welcome page: two feature cards per row on phones */
+@media (max-width: 560px) {
+  html body .auth-shell .lp #features.feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 10px; }
+  html body .auth-shell .lp #features.feature-grid > div { min-width: 0; padding: 14px; overflow-wrap: anywhere; }
+}
+@media (max-width: 560px) { html body .auth-shell .lp #features.feature-grid { grid-auto-rows: auto !important; } html body .auth-shell .lp #features.feature-grid > div { height: auto !important; min-height: 0 !important; max-height: none !important; aspect-ratio: auto !important; overflow: visible !important; } }
