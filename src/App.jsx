@@ -637,6 +637,23 @@ const FAQ_ITEMS = [
 // when it is short, carries no sentence-ending punctuation, is not a
 // bullet or numbered item, and more content follows it. Used by the main
 // result view, the shared-result viewer and chat messages so headings
+// Round 103: one place that maps a generation mode to its display
+// title. The result header used to fall through to "Quiz" for every
+// mode that wasn't summary/explain/ai-detector, so a Mind Map
+// generation showed "Quiz" in the corner. Every surface that names
+// the result (header, share title, shared PDF metadata) uses this.
+function resultTitleForMode(mode) {
+  if (mode === "ai-detector") return "Plagiarism Checker";
+  if (mode === "summary") return "Summary";
+  if (mode === "explain") return "Explanation";
+  if (mode === "quiz") return "Quiz";
+  if (mode === "flashcards") return "Flashcards";
+  if (mode === "test") return "Test Concepts";
+  if (mode === "mindmap") return "Mind Map";
+  if (mode === "notes") return "Study Notes";
+  return "Quiz";
+}
+
 // look the same everywhere.
 function isResultHeadingLine(line, hasFollowingContent) {
   const text = line.trim();
@@ -4669,7 +4686,7 @@ function App() {
         result,
         mode,
         language: resultLanguage || "english",
-        title: mode === "explain" ? "Explanation" : mode === "quiz" ? "Quiz" : "Summary",
+        title: resultTitleForMode(mode),
         createdAt: fb.serverTimestamp(),
       });
       const shareUrl = `${window.location.origin}${window.location.pathname}?shared=${encodeURIComponent(shareId)}`;
@@ -4865,7 +4882,7 @@ function App() {
         ? sharedCreatedAt.toDate()
         : new Date(Number(sharedCreatedAt || Date.now()));
       const metadata = document.createElement("p");
-      metadata.textContent = `${sharedPublicData?.title || (mode === "explain" ? "Explanation" : mode === "quiz" ? "Quiz" : "Summary")} • ${sharedDate.toLocaleString()} • Shared using StudyQue`;
+      metadata.textContent = `${sharedPublicData?.title || resultTitleForMode(mode)} • ${sharedDate.toLocaleString()} • Shared using StudyQue`;
       metadata.style.cssText = "font-size: 13px; color: #5b6475; border-bottom: 1px solid #dce3ef; padding-bottom: 12px; margin-bottom: 18px;";
       wrapper.appendChild(metadata);
 
@@ -7148,7 +7165,15 @@ function App() {
                       ? "📝"
                       : mode === "explain"
                         ? "💡"
-                        : "🧠"}
+                        : mode === "quiz"
+                          ? "🧠"
+                          : mode === "flashcards"
+                            ? "📚"
+                            : mode === "test"
+                              ? "⏱️"
+                              : mode === "mindmap"
+                                ? "🗺️"
+                                : "🧠"}
 
                 </span>
 
@@ -7156,13 +7181,7 @@ function App() {
 
                   <h2>
 
-                    {mode === "ai-detector"
-                      ? "Plagiarism Checker"
-                      : mode === "summary"
-                        ? "Summary"
-                        : mode === "explain"
-                          ? "Explanation"
-                          : "Quiz"}
+                    {resultTitleForMode(mode)}
 
                   </h2>
 
