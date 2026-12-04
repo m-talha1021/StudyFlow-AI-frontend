@@ -633,6 +633,8 @@ const FAQ_ITEMS = [
 
 function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlans, theme, onToggleTheme }) {
   const [featureDetail, setFeatureDetail] = useState(null);
+  // Round 99: FAQ accordion — index of the one open question (null = none).
+  const [openFaq, setOpenFaq] = useState(null);
   // Round 92: staggered reveal — IntersectionObserver adds .in-view
   // as welcome sections/cards enter the viewport. The .sf-reveal-on
   // class gates the hidden initial state in CSS, so content stays
@@ -797,9 +799,19 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
 
         <section className="lp-section lp-faq">
           <h2>Questions and answers</h2>
-          {FAQ_ITEMS.map(([question, answer]) => (
-            <details key={question}>
-              <summary>{question}</summary>
+          {FAQ_ITEMS.map(([question, answer], index) => (
+            <details key={question} open={openFaq === index}>
+              <summary
+                onClick={(event) => {
+                  // Round 99: one open question at a time — stop the
+                  // native toggle and drive it from state, so opening
+                  // one closes the rest (tapping the open one closes it).
+                  event.preventDefault();
+                  setOpenFaq(openFaq === index ? null : index);
+                }}
+              >
+                {question}
+              </summary>
               <p>{answer}</p>
             </details>
           ))}
