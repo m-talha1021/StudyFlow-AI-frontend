@@ -1308,7 +1308,6 @@ const FEATURE_DETAILS = [
       "Statistical signals — sentence patterns, vocabulary and phrasing — score how likely it is AI-written.",
       "You get a percentage, a verdict, and the reasons behind the score.",
       "2 free checks per day.",
-      "A statistical estimate, not a certainty — short texts are less reliable.",
     ],
   },
 {
@@ -3186,9 +3185,24 @@ function App() {
       wrapper.appendChild(metadata);
 
       const body = document.createElement("div");
-      body.textContent = textContent;
       body.dir = /[\u0600-\u06ff]/.test(textContent) ? "auto" : "ltr";
-      body.style.cssText = "font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere;";
+      body.style.cssText = "font-size: 12px; line-height: 1.7; overflow-wrap: anywhere;";
+      // Round 101: headings bold in the PDF too — same rule as the
+      // on-screen renderer (isResultHeadingLine), one <p> per line.
+      const historyLines = textContent.split("\n");
+      historyLines.forEach((line, lineIndex) => {
+        const p = document.createElement("p");
+        p.style.cssText = "margin: 0 0 8px;";
+        const hasFollowing = historyLines.slice(lineIndex + 1).some((later) => later.trim() !== "");
+        if (isResultHeadingLine(line, hasFollowing)) {
+          const strong = document.createElement("strong");
+          strong.textContent = line;
+          p.appendChild(strong);
+        } else {
+          p.textContent = line || "\u00A0";
+        }
+        body.appendChild(p);
+      });
       wrapper.appendChild(body);
 
       await html2pdf().set({
@@ -4856,9 +4870,24 @@ function App() {
       wrapper.appendChild(metadata);
 
       const body = document.createElement("div");
-      body.textContent = result;
       body.dir = /[\u0600-\u06ff]/.test(result) ? "auto" : "ltr";
-      body.style.cssText = "font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere;";
+      body.style.cssText = "font-size: 12px; line-height: 1.7; overflow-wrap: anywhere;";
+      // Round 101: headings bold in the PDF too — same rule as the
+      // on-screen renderer (isResultHeadingLine), one <p> per line.
+      const sharedLines = result.split("\n");
+      sharedLines.forEach((line, lineIndex) => {
+        const p = document.createElement("p");
+        p.style.cssText = "margin: 0 0 8px;";
+        const hasFollowing = sharedLines.slice(lineIndex + 1).some((later) => later.trim() !== "");
+        if (isResultHeadingLine(line, hasFollowing)) {
+          const strong = document.createElement("strong");
+          strong.textContent = line;
+          p.appendChild(strong);
+        } else {
+          p.textContent = line || "\u00A0";
+        }
+        body.appendChild(p);
+      });
       wrapper.appendChild(body);
 
       const fileTitle = (sharedPublicData?.title || mode || "Shared Result").replace(/[^a-z0-9-_ ]+/gi, "").trim() || "Shared Result";
@@ -7087,119 +7116,6 @@ function App() {
 
 
         {/* =================================================
-            LECTURE TRANSCRIPTION
-        ================================================= */}
-        <section className="transcription-section" id="transcribing-section">
-          <div className="transcription-heading">
-            <span className="transcription-kicker">AUDIO TO TEXT</span>
-            <h2>🎙️ Lecture Transcribing</h2>
-            <p>Upload audio/video/recording file & convert it into text.</p>
-          </div>
-          <div
-            className={`transcription-card${isDraggingTranscription ? " transcription-card-dragging" : ""}`}
-            onDragEnter={handleTranscriptionDragOver}
-            onDragOver={handleTranscriptionDragOver}
-            onDragLeave={handleTranscriptionDragLeave}
-            onDrop={handleTranscriptionDrop}
-          >
-            <input
-              ref={transcriptionInputRef}
-              className="transcription-file-input"
-              type="file"
-              accept=".mp3,.mp4,.mpeg,.mpga,.m4a,.wav,.webm,.ogg,.flac,audio/*,video/mp4,video/webm"
-              onChange={handleTranscriptionFileChange}
-              disabled={transcriptionLoading}
-            />
-            <button type="button" className="transcription-choose-button" onClick={() => transcriptionInputRef.current?.click()} disabled={transcriptionLoading}>
-              <span aria-hidden="true">📁</span>
-              {transcriptionFile ? "Choose another file" : "Choose audio or video"}
-            </button>
-            <p className="transcription-formats">MP3, MP4, MPEG, M4A, WAV, WebM, OGG or FLAC · Up to 100MB size. You can also drag &amp; drop a file here.</p>
-
-            <div className="transcription-language-select" style={{ display: "flex", flexDirection: "column", gap: "6px", margin: "2px 0 4px" }}>
-              <label htmlFor="transcription-language" style={{ fontWeight: 600, fontSize: "0.9rem" }}>Select language:</label>
-              <select
-                id="transcription-language"
-                value={transcriptionSourceLanguage}
-                onChange={(event) => setTranscriptionSourceLanguage(event.target.value)}
-                disabled={transcriptionLoading}
-                style={{
-                  padding: "8px 10px",
-                  borderRadius: "8px",
-                  border: "1px solid rgba(255,255,255,0.2)",
-                  background: "#0f1b3d",
-                  color: "#e8eeff",
-                  fontSize: "0.9rem",
-                  width: "250px",
-                  maxWidth: "100%",
-                  boxSizing: "border-box"
-                }}
-              >
-                <option value="auto">Auto-detect</option>
-                <option value="urdu">Urdu</option>
-                <option value="english">English</option>
-                <option value="arabic">Arabic</option>
-                <option value="hindi">Hindi</option>
-                <option value="mixed">Mixed languages</option>
-              </select>
-            </div>
-
-            {transcriptionFile && (
-              <div className="transcription-selected-file">
-                <span aria-hidden="true">🎧</span>
-                <div>
-                  <strong>{transcriptionFile.name}</strong>
-                  <small>{(transcriptionFile.size / (1024 * 1024)).toFixed(2)} MB</small>
-                </div>
-                <button type="button" onClick={() => {
-                  setTranscriptionFile(null);
-                  setTranscriptionError("");
-                  setTranscriptionNotice("");
-                  setTranscriptionText("");
-                  setTranscriptionLanguage("");
-                  setTranscriptionProgress("");
-                }} disabled={transcriptionLoading} aria-label="Remove selected file">×</button>
-              </div>
-            )}
-
-            <button type="button" className="transcription-submit-button" onClick={transcribeLecture} disabled={!transcriptionFile || transcriptionLoading}>
-              {transcriptionLoading ? "Transcribing..." : "Transcribe"}
-            </button>
-            {transcriptionLoading && (
-              <div className="transcription-progress" role="status">
-                <span className="transcription-spinner" />
-                <span>{transcriptionProgress || "Recognizing speech and detecting transcript language…"}</span>
-              </div>
-            )}
-            {transcriptionError && <div className="transcription-message error" role="alert">{transcriptionError}</div>}
-            {transcriptionNotice && <div className="transcription-message success" role="status">{transcriptionNotice}</div>}
-
-            {transcriptionText && (
-              <div className="transcription-result">
-                <div className="transcription-result-header">
-                  <div>
-                    <span className="transcription-kicker">YOUR TRANSCRIPT</span>
-                    <h3>Transcript is ready:</h3>
-                  </div>
-                  <div className="transcription-result-actions">
-                    <button type="button" className="transcription-secondary-button" onClick={copyTranscription}>Copy📋</button>
-                    <button type="button" className="transcription-secondary-button" onClick={downloadTranscription}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="14px" width="14px" fill="currentColor"><path d="M4,22V20H20v2H4Zm8-4L5,9H9V2h6V9h4l-7,9Zm0-3.25L14.9,11H13V4H11v7H9.1L12,14.75ZM12,11Z" /></svg>TXT</button>
-                  </div>
-                </div>
-                <textarea
-                  className="transcription-output"
-                  value={transcriptionText}
-                  onChange={(event) => setTranscriptionText(event.target.value)}
-                  aria-label="Editable lecture transcript"
-                  dir={RTL_TRANSCRIPTION_LANGUAGES.includes(transcriptionLanguage) ? "rtl" : "auto"}
-                  spellCheck="false"
-                />
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* =================================================
             GENERATED RESULT
         ================================================= */}
 
@@ -7324,7 +7240,7 @@ function App() {
                 </button>
                 </>)}
 
-                {!openedFromHistory && (
+                {mode !== "ai-detector" && !openedFromHistory && (
                 <button
                   type="button"
                   onClick={mode === "ai-detector" ? handleSaveAIDetection : handleSaveResult}
@@ -7484,15 +7400,12 @@ function App() {
                       <div className="ai-detector-score-row">
                         <div className={`ai-detector-score ai-detector-${aiDetectionReport.percentage >= 70 ? "high" : aiDetectionReport.percentage >= 40 ? "medium" : "low"}`}>
                           <strong>{aiDetectionReport.percentage}%</strong>
-                          <span>AI likelihood</span>
+                          <span>Plagiarised content</span>
                         </div>
                         <div className="ai-detector-summary">
                           <p className="ai-detector-verdict">{aiDetectionReport.verdict}</p>
                           <p>
                             {aiDetectionReport.totalWords} word{aiDetectionReport.totalWords === 1 ? "" : "s"}, {aiDetectionReport.totalSentences} sentence{aiDetectionReport.totalSentences === 1 ? "" : "s"} analysed.
-                          </p>
-                          <p className="ai-detector-scope">
-                            A statistical estimate, not a certainty — short texts are less reliable.
                           </p>
                           {aiDetectionReport.lowConfidence && (
                             <p className="ai-detector-note">Short document (under 50 words or fewer than 3 sentences) — treat this result with extra caution.</p>
@@ -7511,6 +7424,120 @@ function App() {
 
           </section>
         )}
+
+        {/* =================================================
+            LECTURE TRANSCRIPTION
+        ================================================= */}
+        <section className="transcription-section" id="transcribing-section">
+          <div className="transcription-heading">
+            <span className="transcription-kicker">AUDIO TO TEXT</span>
+            <h2>🎙️ Lecture Transcribing</h2>
+            <p>Upload audio/video/recording file & convert it into text.</p>
+          </div>
+          <div
+            className={`transcription-card${isDraggingTranscription ? " transcription-card-dragging" : ""}`}
+            onDragEnter={handleTranscriptionDragOver}
+            onDragOver={handleTranscriptionDragOver}
+            onDragLeave={handleTranscriptionDragLeave}
+            onDrop={handleTranscriptionDrop}
+          >
+            <input
+              ref={transcriptionInputRef}
+              className="transcription-file-input"
+              type="file"
+              accept=".mp3,.mp4,.mpeg,.mpga,.m4a,.wav,.webm,.ogg,.flac,audio/*,video/mp4,video/webm"
+              onChange={handleTranscriptionFileChange}
+              disabled={transcriptionLoading}
+            />
+            <button type="button" className="transcription-choose-button" onClick={() => transcriptionInputRef.current?.click()} disabled={transcriptionLoading}>
+              <span aria-hidden="true">📁</span>
+              {transcriptionFile ? "Choose another file" : "Choose audio or video"}
+            </button>
+            <p className="transcription-formats">MP3, MP4, MPEG, M4A, WAV, WebM, OGG or FLAC · Up to 100MB size. You can also drag &amp; drop a file here.</p>
+
+            <div className="transcription-language-select" style={{ display: "flex", flexDirection: "column", gap: "6px", margin: "2px 0 4px" }}>
+              <label htmlFor="transcription-language" style={{ fontWeight: 600, fontSize: "0.9rem" }}>Select language:</label>
+              <select
+                id="transcription-language"
+                value={transcriptionSourceLanguage}
+                onChange={(event) => setTranscriptionSourceLanguage(event.target.value)}
+                disabled={transcriptionLoading}
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: "8px",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                  background: "#0f1b3d",
+                  color: "#e8eeff",
+                  fontSize: "0.9rem",
+                  width: "250px",
+                  maxWidth: "100%",
+                  boxSizing: "border-box"
+                }}
+              >
+                <option value="auto">Auto-detect</option>
+                <option value="urdu">Urdu</option>
+                <option value="english">English</option>
+                <option value="arabic">Arabic</option>
+                <option value="hindi">Hindi</option>
+                <option value="mixed">Mixed languages</option>
+              </select>
+            </div>
+
+            {transcriptionFile && (
+              <div className="transcription-selected-file">
+                <span aria-hidden="true">🎧</span>
+                <div>
+                  <strong>{transcriptionFile.name}</strong>
+                  <small>{(transcriptionFile.size / (1024 * 1024)).toFixed(2)} MB</small>
+                </div>
+                <button type="button" onClick={() => {
+                  setTranscriptionFile(null);
+                  setTranscriptionError("");
+                  setTranscriptionNotice("");
+                  setTranscriptionText("");
+                  setTranscriptionLanguage("");
+                  setTranscriptionProgress("");
+                }} disabled={transcriptionLoading} aria-label="Remove selected file">×</button>
+              </div>
+            )}
+
+            <button type="button" className="transcription-submit-button" onClick={transcribeLecture} disabled={!transcriptionFile || transcriptionLoading}>
+              {transcriptionLoading ? "Transcribing..." : "Transcribe"}
+            </button>
+            {transcriptionLoading && (
+              <div className="transcription-progress" role="status">
+                <span className="transcription-spinner" />
+                <span>{transcriptionProgress || "Recognizing speech and detecting transcript language…"}</span>
+              </div>
+            )}
+            {transcriptionError && <div className="transcription-message error" role="alert">{transcriptionError}</div>}
+            {transcriptionNotice && <div className="transcription-message success" role="status">{transcriptionNotice}</div>}
+
+            {transcriptionText && (
+              <div className="transcription-result">
+                <div className="transcription-result-header">
+                  <div>
+                    <span className="transcription-kicker">YOUR TRANSCRIPT</span>
+                    <h3>Transcript is ready:</h3>
+                  </div>
+                  <div className="transcription-result-actions">
+                    <button type="button" className="transcription-secondary-button" onClick={copyTranscription}>Copy📋</button>
+                    <button type="button" className="transcription-secondary-button" onClick={downloadTranscription}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="14px" width="14px" fill="currentColor"><path d="M4,22V20H20v2H4Zm8-4L5,9H9V2h6V9h4l-7,9Zm0-3.25L14.9,11H13V4H11v7H9.1L12,14.75ZM12,11Z" /></svg>TXT</button>
+                  </div>
+                </div>
+                <textarea
+                  className="transcription-output"
+                  value={transcriptionText}
+                  onChange={(event) => setTranscriptionText(event.target.value)}
+                  aria-label="Editable lecture transcript"
+                  dir={RTL_TRANSCRIPTION_LANGUAGES.includes(transcriptionLanguage) ? "rtl" : "auto"}
+                  spellCheck="false"
+                />
+              </div>
+            )}
+          </div>
+        </section>
+
 
       </main>
 
