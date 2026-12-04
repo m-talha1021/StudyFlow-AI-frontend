@@ -631,6 +631,38 @@ const FAQ_ITEMS = [
   ["Can I delete my account and my data?", "Yes. Go to Settings and choose Delete account — it removes your account and your saved study content."],
 ];
 
+// Round 100: headings in generated text render bold. The backend tells
+// the model to use clear headings but forbids Markdown symbols (#, **),
+// so a heading arrives as a plain short line. A line counts as a heading
+// when it is short, carries no sentence-ending punctuation, is not a
+// bullet or numbered item, and more content follows it. Used by the main
+// result view, the shared-result viewer and chat messages so headings
+// look the same everywhere.
+function isResultHeadingLine(line, hasFollowingContent) {
+  const text = line.trim();
+  if (!text || !hasFollowingContent) return false;
+  if (/^[•\-*]/.test(text) || /^\d+[.)]/.test(text)) return false;
+  if (/[.!?۔؟]$/.test(text)) return false;
+  if (text.length > 60) return false;
+  if (text.split(/\s+/).length > 7) return false;
+  return true;
+}
+
+function renderResultLines(text) {
+  const lines = (text || "").split("\n");
+  return lines.map((line, index) => {
+    const hasFollowingContent = lines
+      .slice(index + 1)
+      .some((later) => later.trim() !== "");
+    const heading = isResultHeadingLine(line, hasFollowingContent);
+    return (
+      <p key={index}>
+        {heading ? <strong>{line}</strong> : line || "\u00A0"}
+      </p>
+    );
+  });
+}
+
 function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlans, theme, onToggleTheme }) {
   const [featureDetail, setFeatureDetail] = useState(null);
   // Round 99: FAQ accordion — index of the one open question (null = none).
@@ -1655,8 +1687,13 @@ function App() {
   const previousQuoteRef = useRef("");
   // Public pages (?page=privacy / ?page=terms) are real entry points so
   // they can be linked from the footer, the cookie bar, and the sitemap.
+  // Round 100: an unknown path is a branded 404, not Vercel's bare page —
+  // the vercel.json rewrite serves the app for any path, and the app
+  // shows this view when the path is not a real entry point.
   const [authView, setAuthView] = useState(() => {
     try {
+      const path = window.location.pathname;
+      if (path !== "/" && path !== "/index.html") return "notfound";
       const page = new URLSearchParams(window.location.search).get("page");
       return page === "privacy" || page === "terms" || page === "plans" ? page : "welcome";
     } catch {
@@ -2725,13 +2762,14 @@ function App() {
   };
 
   // Open a public page (?page=privacy / ?page=terms) and keep the URL
-  // in sync so the page is a real, shareable entry point.
+  // in sync so the page is a real, shareable entry point. Going home
+  // always resets the URL to "/" (a 404 path must not survive the trip).
   const openPublicPage = (page) => {
     setAuthError("");
     setAuthSuccess("");
     setAuthView(page);
     try {
-      const url = page === "welcome" ? window.location.pathname : `${window.location.pathname}?page=${page}`;
+      const url = page === "welcome" ? "/" : `${window.location.pathname}?page=${page}`;
       window.history.pushState(null, "", url);
     } catch { /* ignore */ }
   };
@@ -5212,7 +5250,7 @@ function App() {
           </div>
           {sharedPublicError ? <p role="alert">{sharedPublicError}</p> : !sharedPublicData ? <p>Loading shared result…</p> : (
             <div className="result-content" dir={["urdu", "arabic"].includes(resultLanguage) ? "rtl" : "ltr"}>
-              {result.split("\n").map((line, index) => <p key={index}>{line || "\u00A0"}</p>)}
+              {renderResultLines(result)}
             </div>
           )}
         </section>
@@ -5261,6 +5299,55 @@ function App() {
           <Suspense fallback={<LazyPageFallback />}>
             <PlansPage currentPlan={null} onBack={() => openPublicPage("welcome")} backLabel="Back" />
           </Suspense>
+          <CookieConsent onPrivacy={() => openPublicPage("privacy")} />
+        </div>
+      );
+    }
+
+    // Round 100: branded 404 for unknown paths (reached via the
+    // vercel.json SPA rewrite). Inline styles keep it independent of
+    // the stylesheet so it renders even if CSS fails to load.
+    if (authView === "notfound") {
+      return (
+        <div className="auth-shell">
+          <div
+            style={{
+              minHeight: "70vh",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
+              padding: "40px 20px",
+              gap: "8px",
+            }}
+          >
+            <img src="/favicon.svg" alt="StudyQue" style={{ width: "64px", height: "64px" }} />
+            <div style={{ fontSize: "72px", fontWeight: 800, lineHeight: 1, color: "#1e1b4b" }}>404</div>
+            <h1 style={{ fontSize: "24px", margin: "8px 0 0", color: "#1e1b4b" }}>Page not found</h1>
+            <p style={{ margin: "0 0 8px", color: "#64748b", maxWidth: "420px", lineHeight: 1.6 }}>
+              This page does not exist or was moved. Check the link, or head back home to keep studying.
+            </p>
+            <p style={{ margin: "0 0 16px", color: "#94a3b8", fontSize: "13px", overflowWrap: "anywhere" }}>
+              {window.location.pathname}
+            </p>
+            <button
+              type="button"
+              onClick={() => openPublicPage("welcome")}
+              style={{
+                background: "#1e1b4b",
+                color: "#fff",
+                border: "none",
+                borderRadius: "10px",
+                padding: "12px 28px",
+                fontSize: "15px",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              Back to home
+            </button>
+          </div>
           <CookieConsent onPrivacy={() => openPublicPage("privacy")} />
         </div>
       );
@@ -7418,16 +7505,7 @@ function App() {
                 </div>
               )}
 
-              {mode !== "ai-detector" && result
-                .split("\n")
-                .map(
-                  (line, index) => (
-                    <p key={index}>
-                      {line ||
-                        "\u00A0"}
-                    </p>
-                  )
-                )}
+              {mode !== "ai-detector" && renderResultLines(result)}
 
             </div>
 
@@ -8257,23 +8335,7 @@ function App() {
 
                       <div className="message-content">
 
-                        {message.content
-                          .split("\n")
-                          .map(
-                            (
-                              line,
-                              lineIndex
-                            ) => (
-                              <p
-                                key={
-                                  lineIndex
-                                }
-                              >
-                                {line ||
-                                  "\u00A0"}
-                              </p>
-                            )
-                          )}
+                        {renderResultLines(message.content)}
 
                       </div>
 
