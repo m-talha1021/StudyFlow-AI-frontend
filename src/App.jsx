@@ -5997,8 +5997,6 @@ function App() {
               onViewPlans={() => setAppView("plans")}
               onSignOut={handleLogout}
               onAccountDeleted={handleAccountDeleted}
-              theme={theme}
-              onThemeChange={setTheme}
             />
           </Suspense>
         )}
