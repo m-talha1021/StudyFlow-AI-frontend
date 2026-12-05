@@ -41,6 +41,9 @@ const PrivacyPolicyPage = lazy(() =>
 const TermsOfServicePage = lazy(() =>
   import("./phase2.jsx").then((m) => ({ default: m.TermsOfServicePage }))
 );
+const AboutPage = lazy(() =>
+  import("./phase2.jsx").then((m) => ({ default: m.AboutPage }))
+);
 const OnboardingModal = lazy(() =>
   import("./phase2.jsx").then((m) => ({ default: m.OnboardingModal }))
 );
@@ -527,7 +530,7 @@ const FOOTER_TOOLS = [
   { label: "Plagiarism Checker", detailTitle: "Plagiarism Checker", mode: "ai-detector" },
 ];
 
-function RichFooter({ loggedIn, onTool, onPricing, onFeatures, onFeedback, onPrivacy, onTerms, onHistory }) {
+function RichFooter({ loggedIn, onTool, onPricing, onFeatures, onFeedback, onPrivacy, onTerms, onHistory, onAbout }) {
   return (
     <footer className="rich-footer">
       <div className="rich-footer-grid">
@@ -560,6 +563,7 @@ function RichFooter({ loggedIn, onTool, onPricing, onFeatures, onFeedback, onPri
         </nav>
         <nav className="rich-footer-col" aria-label="Explore">
           <h3>Explore</h3>
+          <button type="button" onClick={onAbout}>About</button>
           <button type="button" onClick={onPricing}>Pricing</button>
           <button type="button" onClick={onFeatures}>Features</button>
           {loggedIn && (
@@ -642,6 +646,15 @@ const FAQ_ITEMS = [
   ["Can I delete my account and my data?", "Yes. Go to Settings and choose Delete account — it removes your account and your saved study content."],
 ];
 
+// Round 107: testimonials, welcome page ONLY. These three quotes are
+// drafts written by Muse at Muhammad's request — replace them with
+// real words from real users as soon as he has them.
+const TESTIMONIALS = [
+  ["I used to spend a whole evening turning one lecture into notes. Now I get a summary and flashcards in a minute and actually revise.", "Ayesha", "MBBS student"],
+  ["The quiz mode is what got me through finals. It asks the kind of questions our teachers ask.", "Bilal", "Computer Science student"],
+  ["I record my lectures, upload them, and get clean notes in English and Urdu. It just works.", "Fatima", "A-levels student"],
+];
+
 // Round 100: headings in generated text render bold. The backend tells
 // the model to use clear headings but forbids Markdown symbols (#, **),
 // so a heading arrives as a plain short line. A line counts as a heading
@@ -691,10 +704,41 @@ function renderResultLines(text) {
   });
 }
 
-function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlans, theme, onToggleTheme }) {
+function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlans, onAbout, theme, onToggleTheme }) {
   const [featureDetail, setFeatureDetail] = useState(null);
   // Round 99: FAQ accordion — index of the one open question (null = none).
   const [openFaq, setOpenFaq] = useState(null);
+  // Round 107: newsletter signup (public — no sign-in needed).
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState("idle"); // idle | sending | done
+  const [newsletterError, setNewsletterError] = useState("");
+  const handleNewsletterSubmit = async (event) => {
+    event.preventDefault();
+    const email = newsletterEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setNewsletterError("Enter a valid email address.");
+      return;
+    }
+    setNewsletterStatus("sending");
+    setNewsletterError("");
+    try {
+      // Raw fetch, not apiRequest: apiRequest maps every 429 to the
+      // free-plan quota message, which would be wrong for a signup cap.
+      const response = await fetch(`${API_BASE_URL}/api/newsletter`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        throw new Error(data.error || `Request failed (${response.status}).`);
+      }
+      setNewsletterStatus("done");
+    } catch (error) {
+      setNewsletterStatus("idle");
+      setNewsletterError(error?.message || "Could not subscribe. Try again later.");
+    }
+  };
   // Round 92: staggered reveal — IntersectionObserver adds .in-view
   // as welcome sections/cards enter the viewport. The .sf-reveal-on
   // class gates the hidden initial state in CSS, so content stays
@@ -857,6 +901,22 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
           </div>
         </section>
 
+        {/* Round 107: testimonials — welcome page ONLY. */}
+        <section className="lp-section lp-testimonials">
+          <h2>What students say</h2>
+          <div className="lp-testimonials-grid">
+            {TESTIMONIALS.map(([quote, name, role]) => (
+              <figure key={name}>
+                <blockquote>“{quote}”</blockquote>
+                <figcaption>
+                  {name}
+                  <span>{role}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
         <section className="lp-section lp-faq">
           <h2>Questions and answers</h2>
           {FAQ_ITEMS.map(([question, answer], index) => (
@@ -882,6 +942,34 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
           <p>Bring your notes and start studying.</p>
           <button type="button" onClick={onSignup}>Create your account</button>
         </section>
+
+        {/* Round 107: newsletter — study tips and StudyQue news, once in a while. */}
+        <section className="lp-section lp-newsletter">
+          <h2>Study tips, once in a while</h2>
+          <p>Short, useful study tips and StudyQue news in your inbox. No spam, unsubscribe anytime.</p>
+          {newsletterStatus === "done" ? (
+            <p className="lp-newsletter-done" role="status">You’re in — see you in your inbox.</p>
+          ) : (
+            <form className="lp-newsletter-form" noValidate onSubmit={handleNewsletterSubmit}>
+              <input
+                id="newsletter-email"
+                type="email"
+                autoComplete="email"
+                aria-label="Email address"
+                placeholder="you@example.com"
+                value={newsletterEmail}
+                onChange={(event) => setNewsletterEmail(event.target.value)}
+                disabled={newsletterStatus === "sending"}
+              />
+              <button type="submit" disabled={newsletterStatus === "sending"}>
+                {newsletterStatus === "sending" ? "Joining…" : "Subscribe"}
+              </button>
+            </form>
+          )}
+          {newsletterError && (
+            <p className="lp-newsletter-error" role="alert">{newsletterError}</p>
+          )}
+        </section>
       </main>
       <RichFooter
         loggedIn={false}
@@ -896,6 +984,7 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
         onFeedback={onFeedback}
         onPrivacy={onPrivacy}
         onTerms={onTerms}
+        onAbout={onAbout}
         onHistory={null}
       />
       <CookieConsent onPrivacy={onPrivacy} />
@@ -1722,7 +1811,7 @@ function App() {
       const path = window.location.pathname;
       if (path !== "/" && path !== "/index.html") return "notfound";
       const page = new URLSearchParams(window.location.search).get("page");
-      return page === "privacy" || page === "terms" || page === "plans" ? page : "welcome";
+      return page === "privacy" || page === "terms" || page === "plans" || page === "about" ? page : "welcome";
     } catch {
       return "welcome";
     }
@@ -5361,6 +5450,17 @@ function App() {
       );
     }
 
+    if (authView === "about") {
+      return (
+        <div className="auth-shell">
+          <Suspense fallback={<LazyPageFallback />}>
+            <AboutPage onBack={() => openPublicPage("welcome")} />
+          </Suspense>
+          <CookieConsent onPrivacy={() => openPublicPage("privacy")} />
+        </div>
+      );
+    }
+
     // Round 100: branded 404 for unknown paths (reached via the
     // vercel.json SPA rewrite). Inline styles keep it independent of
     // the stylesheet so it renders even if CSS fails to load.
@@ -5441,6 +5541,7 @@ function App() {
           onTerms={() => openPublicPage("terms")}
           onFeedback={() => setFeedbackOpen(true)}
           onPlans={() => openPublicPage("plans")}
+          onAbout={() => openPublicPage("about")}
           theme={theme}
           onToggleTheme={toggleTheme}
         />
@@ -5823,6 +5924,11 @@ function App() {
             <TermsOfServicePage onBack={goBackToApp} />
           </Suspense>
         )}
+        {appView === "about" && (
+          <Suspense fallback={<LazyPageFallback />}>
+            <AboutPage onBack={goBackToApp} />
+          </Suspense>
+        )}
 
         <CookieConsent onPrivacy={() => setAppView("privacy")} />
         {feedbackOpen && (
@@ -5836,6 +5942,7 @@ function App() {
           onFeedback={() => setFeedbackOpen(true)}
           onPrivacy={() => setAppView("privacy")}
           onTerms={() => setAppView("terms")}
+          onAbout={() => setAppView("about")}
           onHistory={goToFooterHistory}
         />
       </div>
@@ -8486,6 +8593,7 @@ function App() {
         onFeedback={() => setFeedbackOpen(true)}
         onPrivacy={() => setAppView("privacy")}
         onTerms={() => setAppView("terms")}
+        onAbout={() => setAppView("about")}
         onHistory={goToFooterHistory}
       />
 

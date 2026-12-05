@@ -638,3 +638,51 @@ export function SettingsPage({ user, currentPlan, onBack, onViewPlans, onSignOut
     </SubPageShell>
   );
 }
+
+// --------------------------------------------------------
+// ABOUT PAGE (Round 107)
+// Public ?page=about entry point: what StudyQue is, who built it,
+// and how to reach us. No testimonials here — those live only on
+// the welcome page.
+// --------------------------------------------------------
+export function AboutPage({ onBack }) {
+  return (
+    <SubPageShell title="About StudyQue" subtitle="Built by a student, for students." onBack={onBack}>
+      <article className="sf2-legal sf2-about">
+        <p>
+          StudyQue turns your lectures and notes into study material —
+          summaries, explanations, quizzes, flashcards, mind maps and
+          practice tests — so you can revise faster instead of rewriting
+          the same notes.
+        </p>
+        <h2>What you can do</h2>
+        <p>
+          Paste your notes, upload a PDF, DOCX, PPTX or image, or transcribe
+          a lecture recording. Pick a tool and the AI builds study material
+          from it in about a minute. You can also chat with your material,
+          test yourself with an oral exam, and keep everything in your
+          history to review any time.
+        </p>
+        <h2>Free to use</h2>
+        <p>
+          StudyQue is free: the Free plan includes 5 AI generations and 20
+          transcription minutes a day. A Pro plan with higher limits is
+          coming soon.
+        </p>
+        <h2>Who built it</h2>
+        <p>
+          StudyQue is built by Muhammad Talha, a computer science student
+          who wanted a faster way to revise his own lectures — and decided
+          to share it.
+        </p>
+        <h2>Contact</h2>
+        <p>
+          Questions, ideas, or something broken? Email us at{" "}
+          <a href="mailto:0562talha@gmail.com">0562talha@gmail.com</a>{" "}
+          or find the project on{" "}
+          <a href="https://github.com/m-talha1021" target="_blank" rel="noreferrer">GitHub</a>.
+        </p>
+      </article>
+    </SubPageShell>
+  );
+}
