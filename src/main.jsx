@@ -27,6 +27,18 @@ function initAnalytics() {
 
 initAnalytics()
 
+// Service worker (Round 109): makes StudyQue installable and speeds up
+// repeat visits. The worker itself is deliberately conservative —
+// hashed /assets/ files cache-first, page loads network-first, API
+// calls never cached — so a deploy is never masked by a stale shell.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Offline support is a bonus; never break the app for it.
+    })
+  })
+}
+
 // Shown instead of the app when Firebase env vars are missing, so a
 // misconfigured deploy shows what to fix instead of a blank page.
 function FirebaseSetupNeeded() {
