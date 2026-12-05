@@ -1,1 +1,98 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","headers":[{"headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"X-Frame-Options","value":"SAMEORIGIN"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=()"}],"source":"/(.*)"}],"rewrites":[{"destination":"/index.html","source":"/(.*)"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ],
+      "source": "/(.*)"
+    }
+  ],
+  "rewrites": [
+    {
+      "destination": "/index.html",
+      "source": "/(.*)"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(?i)(?:\\.env|\\.git|\\.aws|\\.svn|wp-admin|wp-content|wp-includes|wp-login\\.php|xmlrpc\\.php|phpmyadmin|adminer|cgi-bin|actuator|server-status)(?:/.*)?",
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/(?i).*\\.(?:php|asp|aspx|jsp|cgi|sh|sql|bak|ini|log)$",
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": {
+            "re": "(?i)(sqlmap|nikto|nmap|masscan|zgrab|hydra|acunetix|netsparker|wpscan|gobuster)"
+          }
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-http-method-override"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-http-method"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/(.*)",
+      "methods": [
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "TRACE",
+        "CONNECT"
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    }
+  ]
+}
