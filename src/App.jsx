@@ -13,7 +13,6 @@ import { AGENT_ICON_DATA_URI } from "./agentIcon.js";
 import { mindmapToText } from "./mindmapText.js";
 import { detectAIText, aiDetectionReportAsText, remainingAIDetectorChecks, recordAIDetectorCheck, AI_DETECTOR_DAILY_LIMIT } from "./plagiarism.js";
 import { getPlanId, SAMPLE_LECTURE_TEXT } from "./planUtils.js";
-import { DashboardAnalytics } from "./Analytics.jsx";
 
 
 import "./App.css";
@@ -46,6 +45,9 @@ const AboutPage = lazy(() =>
 );
 const OnboardingModal = lazy(() =>
   import("./phase2.jsx").then((m) => ({ default: m.OnboardingModal }))
+);
+const DashboardAnalytics = lazy(() =>
+  import("./Analytics.jsx").then((m) => ({ default: m.DashboardAnalytics }))
 );
 
 // Minimal fallback while a lazy chunk loads (first visit to a sub-view).
@@ -463,40 +465,73 @@ const transcribeFileInSegments = async (file, onProgress, forcedLanguage) => {
   const segmentLength = TRANSCRIPTION_SAMPLE_RATE * TRANSCRIPTION_SEGMENT_SECONDS;
   const totalSegments = Math.max(1, Math.ceil(pcm.length / segmentLength));
   const baseName = file.name.replace(/\.[^.]+$/, "");
-  const transcripts = [];
+  const transcripts = new Array(totalSegments).fill("");
   let language = forcedLanguage || "unknown";
+  let completedSegments = 0;
 
-  for (let index = 0; index < totalSegments; index += 1) {
+  const transcribeSegment = async (index, languageForSegment) => {
     const start = index * segmentLength;
     const segment = pcm.subarray(start, Math.min(start + segmentLength, pcm.length));
     const wavBlob = encodeWavBlob(segment, TRANSCRIPTION_SAMPLE_RATE);
-
     const formData = new FormData();
     formData.append("file", wavBlob, `${baseName}-part-${index + 1}.wav`);
-
-    // Once the first segment reveals the spoken language, lock the remaining
-    // segments to it so the transcript never drifts into another language.
-    if (language && language !== "unknown" && language !== "mixed") {
-      formData.append("language", language);
+    if (
+      languageForSegment &&
+      languageForSegment !== "unknown" &&
+      languageForSegment !== "mixed"
+    ) {
+      formData.append("language", languageForSegment);
     }
-
     const data = await apiRequest("/api/transcribe", {
       method: "POST",
       body: formData,
     });
+    transcripts[index] = data.transcript?.trim() || "";
+    completedSegments += 1;
+    if (onProgress) onProgress(completedSegments, totalSegments);
+    return data;
+  };
 
-    if (data.transcript) {
-      transcripts.push(data.transcript.trim());
+  let firstRemainingSegment = 0;
+  if (!forcedLanguage && totalSegments > 1) {
+    // In auto mode, transcribe the first segment alone so its detected
+    // language can lock the rest (prevents language drift). After that,
+    // segments are independent and can run in parallel.
+    const firstData = await transcribeSegment(0, language);
+    if (firstData.language && firstData.language !== "unknown") {
+      language = firstData.language;
     }
-    if (data.language && data.language !== "unknown") {
-      language = data.language;
-    }
-    if (onProgress) {
-      onProgress(index + 1, totalSegments);
-    }
+    firstRemainingSegment = 1;
   }
 
-  return { transcript: transcripts.join(" ").trim(), language };
+  const remainingIndexes = [];
+  for (let index = firstRemainingSegment; index < totalSegments; index += 1) {
+    remainingIndexes.push(index);
+  }
+
+  // Three at a time is a large speedup for long lectures without flooding
+  // the provider/backend with every segment at once.
+  const concurrency = 3;
+  let cursor = 0;
+  const workers = Array.from(
+    { length: Math.min(concurrency, remainingIndexes.length) },
+    async () => {
+      while (cursor < remainingIndexes.length) {
+        const index = remainingIndexes[cursor];
+        cursor += 1;
+        const data = await transcribeSegment(index, language);
+        if (data.language && data.language !== "unknown") {
+          language = data.language;
+        }
+      }
+    }
+  );
+  await Promise.all(workers);
+
+  return {
+    transcript: transcripts.filter(Boolean).join(" ").trim(),
+    language,
+  };
 };
 
 // ========================================================
@@ -1802,6 +1837,13 @@ function App() {
   // ========================================================
 
   const [authChecked, setAuthChecked] = useState(false);
+  const [hadSignedInSession] = useState(() => {
+    try {
+      return localStorage.getItem("studyque_signed_in_hint") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [user, setUser] = useState(null);
   const [motivationalQuote, setMotivationalQuote] = useState("");
   const previousQuoteRef = useRef("");
@@ -1967,6 +2009,9 @@ function App() {
     useState(false);
   // Ensures only the most recent file-analysis request can update the UI.
   const materialRequestIdRef = useRef(0);
+  // Extracted text by file signature. Adding/removing files reuses this
+  // instead of re-uploading and re-analysing the whole selection.
+  const extractedFileTextCacheRef = useRef(new Map());
 
   const [generating, setGenerating] =
     useState(false);
@@ -2150,6 +2195,13 @@ function App() {
         unsubscribe = fb.onAuthStateChanged(fb.auth, (firebaseUser) => {
           setUser(firebaseUser);
           setAuthChecked(true);
+          try {
+            if (firebaseUser?.emailVerified) {
+              localStorage.setItem("studyque_signed_in_hint", "1");
+            } else {
+              localStorage.removeItem("studyque_signed_in_hint");
+            }
+          } catch {}
 
           if (firebaseUser?.emailVerified) {
             const nextQuote = pickMotivationalQuote(previousQuoteRef.current);
@@ -2180,6 +2232,20 @@ function App() {
     window.addEventListener("studyflow:quota-exceeded", handleQuotaExceeded);
     return () => window.removeEventListener("studyflow:quota-exceeded", handleQuotaExceeded);
   }, []);
+
+  // Wake the backend in the background once a user is signed in, so the
+  // first material/generation request does not pay the serverless cold
+  // start. /api/test is public and does not consume quota.
+  useEffect(() => {
+    if (!user?.uid) return undefined;
+    const timer = window.setTimeout(() => {
+      fetch(`${API_BASE_URL}/api/test`, {
+        cache: "no-store",
+        credentials: "omit",
+      }).catch(() => {});
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [user?.uid]);
 
   // First-run onboarding: show once per browser (localStorage flag).
   useEffect(() => {
@@ -2246,21 +2312,23 @@ function App() {
       setDashboardLoading(true);
 
       try {
-        const snapshot = await fb.getDoc(
-          fb.doc(fb.db, "users", user.uid)
-        );
-
-        const materialsSnapshot = await fb.getDocs(
-          fb.collection(fb.db, "users", user.uid, "materialHistory")
-        );
-
-        const flashcardsSnapshot = await fb.getDocs(
-          fb.collection(fb.db, "users", user.uid, "flashcardHistory")
-        );
-
-        const generatedHistorySnapshot = await fb.getDocs(
-          fb.collection(fb.db, "users", user.uid, "generatedHistory")
-        );
+        const [
+          snapshot,
+          materialsSnapshot,
+          flashcardsSnapshot,
+          generatedHistorySnapshot,
+        ] = await Promise.all([
+          fb.getDoc(fb.doc(fb.db, "users", user.uid)),
+          fb.getDocs(
+            fb.collection(fb.db, "users", user.uid, "materialHistory")
+          ),
+          fb.getDocs(
+            fb.collection(fb.db, "users", user.uid, "flashcardHistory")
+          ),
+          fb.getDocs(
+            fb.collection(fb.db, "users", user.uid, "generatedHistory")
+          ),
+        ]);
 
         if (cancelled) return;
 
@@ -3484,10 +3552,14 @@ function App() {
 
     // New selections are added to the current selection instead of replacing it.
     const previousFiles = files;
+    const previousMaterialText = processedMaterialText;
+    const previousMaterialReady = materialReady;
     const sameFile = (first, second) =>
       first.name === second.name &&
       first.size === second.size &&
       first.lastModified === second.lastModified;
+    const fileCacheKey = (selectedFile) =>
+      `${selectedFile.name}\u0000${selectedFile.size}\u0000${selectedFile.lastModified}`;
 
     const newlyAddedFiles = replaceExisting
       ? []
@@ -3534,74 +3606,125 @@ function App() {
     stopSpeech();
 
     try {
-      const formData = new FormData();
-      // Re-submit the complete selection so the backend's materialText always
-      // represents every file the user currently wants to study.
-      const uploadFiles = await Promise.all(combinedFiles.map(compressStudyImage));
-      if (requestId !== materialRequestIdRef.current) return;
-      uploadFiles.forEach((selectedFile) => formData.append("files", selectedFile));
+      const cache = extractedFileTextCacheRef.current;
+      const missingFiles = combinedFiles.filter(
+        (selectedFile) => !cache.has(fileCacheKey(selectedFile))
+      );
+      let fallbackMaterialText = "";
 
-      const data = await apiRequest("/api/material", {
-        method: "POST",
-        body: formData,
-      });
+      if (missingFiles.length) {
+        const formData = new FormData();
+        // Only uncached files are uploaded. Adding one file to an existing
+        // selection, or removing one, no longer re-analyses everything.
+        const uploadFiles = await Promise.all(missingFiles.map(compressStudyImage));
+        if (requestId !== materialRequestIdRef.current) return;
+        uploadFiles.forEach((selectedFile) => formData.append("files", selectedFile));
 
-      if (!data.success) {
-        throw new Error(data.error || "Could not process the selected files.");
+        const data = await apiRequest("/api/material", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!data.success) {
+          throw new Error(data.error || "Could not process the selected files.");
+        }
+        if (requestId !== materialRequestIdRef.current) return;
+
+        if (Array.isArray(data.fileTexts) && data.fileTexts.length === missingFiles.length) {
+          missingFiles.forEach((selectedFile, index) => {
+            cache.set(fileCacheKey(selectedFile), data.fileTexts[index]?.text || "");
+          });
+        } else {
+          // Older backend fallback: use its combined text for this request.
+          fallbackMaterialText = data.materialText || "";
+        }
       }
-      if (requestId !== materialRequestIdRef.current) return;
 
-      setProcessedMaterialText(data.materialText || "");
+      let combinedMaterialText = fallbackMaterialText;
+      if (combinedMaterialText && missingFiles.length !== combinedFiles.length) {
+        const cachedParts = combinedFiles
+          .filter((selectedFile) => cache.has(fileCacheKey(selectedFile)))
+          .map((selectedFile) => {
+            const extractedText = cache.get(fileCacheKey(selectedFile)) || "";
+            return extractedText
+              ? `\n\n===== ${selectedFile.name} =====\n\n${extractedText}`
+              : "";
+          })
+          .filter(Boolean);
+        combinedMaterialText = [...cachedParts, combinedMaterialText]
+          .join("\n")
+          .trim()
+          .slice(0, 120000);
+      }
+      if (!combinedMaterialText) {
+        combinedMaterialText = combinedFiles
+          .map((selectedFile) => {
+            const extractedText = cache.get(fileCacheKey(selectedFile)) || "";
+            return extractedText
+              ? `\n\n===== ${selectedFile.name} =====\n\n${extractedText}`
+              : "";
+          })
+          .filter(Boolean)
+          .join("\n")
+          .trim()
+          .slice(0, 120000);
+      }
+
+      if (!combinedMaterialText) {
+        throw new Error("No readable files were selected.");
+      }
+
+      setProcessedMaterialText(combinedMaterialText);
       setMaterialReady(true);
 
-      // Count and save only newly added files. Reprocessing after removing a
-      // file must not inflate the user's upload statistics.
-      if (requestId === materialRequestIdRef.current && newlyAddedFiles.length && user?.uid) {
-        const userRef = fb.doc(fb.db, "users", user.uid);
-        await fb.setDoc(
-          userRef,
-          {
-            totalMaterials: fb.increment(newlyAddedFiles.length),
-            studySessions: fb.increment(1),
-            updatedAt: fb.serverTimestamp(),
-          },
-          { merge: true }
-        );
-
+      // Count/save only newly added files, in the background. The material
+      // is ready immediately; Firestore bookkeeping must not keep the
+      // analysing state (or the Generate buttons) waiting.
+      if (newlyAddedFiles.length && user?.uid) {
         setDashboardStats((previous) => ({
           ...previous,
           totalMaterials: previous.totalMaterials + newlyAddedFiles.length,
           studySessions: previous.studySessions + 1,
         }));
 
-        try {
-          const materialHistoryItem = {
-            fileNames: newlyAddedFiles.map((selectedFile) => selectedFile.name),
-            createdAt: Date.now(),
-          };
-          const historyDoc = await fb.addDoc(
-            fb.collection(fb.db, "users", user.uid, "materialHistory"),
-            materialHistoryItem
-          );
-          setDashboardMaterialsHistory((previous) => [
-            { id: historyDoc.id, ...materialHistoryItem },
-            ...previous,
-          ]);
-        } catch (historyError) {
-          console.error("Could not save material history:", historyError);
-        }
+        void (async () => {
+          try {
+            const userRef = fb.doc(fb.db, "users", user.uid);
+            await fb.setDoc(
+              userRef,
+              {
+                totalMaterials: fb.increment(newlyAddedFiles.length),
+                studySessions: fb.increment(1),
+                updatedAt: fb.serverTimestamp(),
+              },
+              { merge: true }
+            );
+            const materialHistoryItem = {
+              fileNames: newlyAddedFiles.map((selectedFile) => selectedFile.name),
+              createdAt: Date.now(),
+            };
+            const historyDoc = await fb.addDoc(
+              fb.collection(fb.db, "users", user.uid, "materialHistory"),
+              materialHistoryItem
+            );
+            setDashboardMaterialsHistory((previous) => [
+              { id: historyDoc.id, ...materialHistoryItem },
+              ...previous,
+            ]);
+          } catch (historyError) {
+            console.error("Could not save material history:", historyError);
+          }
+        })();
       }
     } catch (error) {
       if (requestId !== materialRequestIdRef.current) return;
       console.error("File processing error:", error);
       alert(error.message || "Could not process the uploaded files.");
-      // Keep the previous selection visible if adding/removing files fails.
+      // Restore the previous selection and its already-analysed material.
       setFiles(previousFiles);
       setFile(previousFiles[0] || null);
-      if (!previousFiles.length) {
-        setProcessedMaterialText("");
-        setMaterialReady(false);
-      }
+      setProcessedMaterialText(previousMaterialText);
+      setMaterialReady(previousMaterialReady);
     } finally {
       if (requestId === materialRequestIdRef.current) {
         setProcessing(false);
@@ -3920,66 +4043,29 @@ function App() {
   // ========================================================
 
   const processPastedText = async () => {
-    if (!text.trim()) {
-      alert(
-        "Please paste your study material first."
-      );
-
+    const pastedText = text.trim();
+    if (!pastedText) {
+      alert("Please paste your study material first.");
       return false;
     }
 
-    setProcessing(true);
     setResult("");
     setResultLanguage("");
     setFlashcards([]);
     setFlashcardIndex(0);
     setFlashcardFlipped(false);
-
     setChatMessages([]);
     setChatQuestion("");
-
     stopSpeech();
 
-    try {
-      const data = await apiRequest(
-        "/api/material",
-        {
-          method: "POST",
-
-          body: JSON.stringify({
-            text: text.trim(),
-          }),
-        }
-      );
-
-      if (!data.success) {
-        throw new Error(
-          data.error ||
-          "Could not process the study material."
-        );
-      }
-
-      setProcessedMaterialText(data.materialText || text.trim());
-      setMaterialReady(true);
-
-      return true;
-
-    } catch (error) {
-      console.error(
-        "Text processing error:",
-        error
-      );
-
-      alert(
-        error.message ||
-        "Could not process the study material."
-      );
-
-      return false;
-
-    } finally {
-      setProcessing(false);
-    }
+    // Pasted text needs no server analysis: generation endpoints already
+    // chunk, language-detect and retrieve from materialText. Keeping this
+    // local makes it instant and avoids spending an AI quota call before
+    // the actual generation.
+    setProcessedMaterialText(pastedText.slice(0, 120000));
+    setMaterialReady(true);
+    setProcessing(false);
+    return true;
   };
 
   // ========================================================
@@ -5408,7 +5494,10 @@ function App() {
     );
   }
 
-  if (!authChecked) {
+  // A returning signed-in user gets the loading screen (no welcome flash).
+  // A public visitor sees the welcome/public page immediately while Firebase
+  // resolves in the background; if a session appears, the app takes over.
+  if (!authChecked && hadSignedInSession) {
     return (
       <div className="auth-loading-screen">
         <img src="/favicon.svg" alt="StudyQue" />
@@ -6489,12 +6578,14 @@ function App() {
                       </div>
                     ))}
                   </div>
-                  <DashboardAnalytics
-                    stats={dashboardStats}
-                    materials={dashboardMaterialsHistory}
-                    flashcards={dashboardFlashcardHistory}
-                    generated={dashboardGeneratedHistory}
-                  />
+                  <Suspense fallback={null}>
+                    <DashboardAnalytics
+                      stats={dashboardStats}
+                      materials={dashboardMaterialsHistory}
+                      flashcards={dashboardFlashcardHistory}
+                      generated={dashboardGeneratedHistory}
+                    />
+                  </Suspense>
                   </>
                 )}
 

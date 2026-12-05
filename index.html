@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Warm the connections the app needs first: backend generation and
+         Firebase auth/Firestore. This removes DNS/TLS setup from the first
+         signed-in action without downloading anything extra. -->
+    <link rel="preconnect" href="https://study-flow-ai-backend.vercel.app" crossorigin />
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#1e1b4b" />
     <link rel="manifest" href="/manifest.webmanifest" />
