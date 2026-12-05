@@ -12026,7 +12026,8 @@ footer{
    to the hamburger (42px, matching it); removed from inside the
    mobile nav menu. margin-left:auto pushes it + the hamburger to
    the right edge; the tighter header gap keeps them adjacent. */
-.mobile-header-theme-toggle {
+.mobile-header-theme-toggle,
+.app-navbar .mobile-header-settings-button {
   display: none;
 }
 @media (max-width: 900px) {
@@ -12039,6 +12040,12 @@ footer{
     height: 42px;
     flex: 0 0 42px;
     margin-left: auto;
+  }
+  .app-navbar .mobile-header-settings-button {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
   }
 }
 
