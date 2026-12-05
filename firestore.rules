@@ -32,8 +32,25 @@ service cloud.firestore {
 
     // PRIVATE USER DATA
     match /users/{userId} {
-      allow read, write: if request.auth != null
-                         && request.auth.uid == userId;
+      allow read: if request.auth != null
+                  && request.auth.uid == userId;
+
+      // New profiles always start on Free. Only the backend Admin SDK
+      // (billing webhook) may set a paid plan; it bypasses these rules.
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.get('plan', 'free') == 'free';
+
+      // Profile/counter updates are allowed, but the plan cannot change
+      // from the client — this prevents self-upgrading Free -> Pro.
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.get('plan', 'free')
+                       == resource.data.get('plan', 'free');
+
+      // Account deletion from Settings deletes the profile document.
+      allow delete: if request.auth != null
+                    && request.auth.uid == userId;
 
       // Uploaded material history
       match /materialHistory/{historyId} {
@@ -88,6 +105,12 @@ service cloud.firestore {
 
       // Shared results cannot be edited or deleted by clients.
       allow update, delete: if false;
+    }
+
+    // Newsletter subscribers are managed only by the backend Admin SDK.
+    // Browsers must never read or write the subscriber list directly.
+    match /newsletter_subscribers/{subscriberId} {
+      allow read, write: if false;
     }
 
     // Deny everything else by default (Firestore also denies anything
