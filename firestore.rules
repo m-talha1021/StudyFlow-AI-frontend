@@ -41,12 +41,13 @@ service cloud.firestore {
                     && request.auth.uid == userId
                     && request.resource.data.get('plan', 'free') == 'free';
 
-      // Profile/counter updates are allowed, but the plan cannot change
-      // from the client — this prevents self-upgrading Free -> Pro.
+      // Updates may not raise the plan: the plan field can only stay
+      // as it is, or be set to "free". Only the backend (or a future
+      // payment webhook) may grant "pro".
       allow update: if request.auth != null
                     && request.auth.uid == userId
-                    && request.resource.data.get('plan', 'free')
-                       == resource.data.get('plan', 'free');
+                    && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['plan'])
+                        || request.resource.data.get('plan', 'free') == 'free');
 
       // Account deletion from Settings deletes the profile document.
       allow delete: if request.auth != null
@@ -82,7 +83,7 @@ service cloud.firestore {
 
       // Only signed-in users can create share links.
       allow create: if request.auth != null
-                    && request.resource.data.keys().hasAll([
+                    && request.resource.data.keys().hasOnly([
                       'result',
                       'mode',
                       'language',
@@ -93,8 +94,11 @@ service cloud.firestore {
                     && request.resource.data.result.size() > 0
                     && request.resource.data.result.size() <= 200000
                     && request.resource.data.mode is string
+                    && request.resource.data.mode.size() <= 50
                     && request.resource.data.language is string
+                    && request.resource.data.language.size() <= 50
                     && request.resource.data.title is string
+                    && request.resource.data.title.size() <= 200
                     && request.resource.data.createdAt == request.time;
 
       // Anyone with a share link can read that specific result.
