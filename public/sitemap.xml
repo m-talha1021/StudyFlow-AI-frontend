@@ -3,31 +3,31 @@
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
   <url>
-    <loc>https://study-flow-ai-lac.vercel.app/</loc>
+    <loc>https://studyque-lac.vercel.app/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
   <url>
-    <loc>https://study-flow-ai-lac.vercel.app/?page=plans</loc>
+    <loc>https://studyque-lac.vercel.app/?page=plans</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://study-flow-ai-lac.vercel.app/?page=about</loc>
+    <loc>https://studyque-lac.vercel.app/?page=about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://study-flow-ai-lac.vercel.app/?page=privacy</loc>
+    <loc>https://studyque-lac.vercel.app/?page=privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
 
   <url>
-    <loc>https://study-flow-ai-lac.vercel.app/?page=terms</loc>
+    <loc>https://studyque-lac.vercel.app/?page=terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
