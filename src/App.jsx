@@ -985,7 +985,7 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
         {/* Round 107: newsletter — study tips and StudyQue news, once in a while. */}
         <section className="lp-section lp-newsletter">
           <h2>Study tips, once in a while</h2>
-          <p>Short, useful study tips and StudyQue news in your inbox. No spam, unsubscribe anytime.</p>
+          <p>Short, useful study tips and StudyQue news in your inbox. Unsubscribe anytime.</p>
           {newsletterStatus === "done" ? (
             <p className="lp-newsletter-done" role="status">You’re in — see you in your inbox.</p>
           ) : (
