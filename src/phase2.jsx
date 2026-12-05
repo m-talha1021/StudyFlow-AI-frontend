@@ -8,9 +8,20 @@
 // like the rest of the app (no router).
 // ========================================================
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getFirebase } from "./firebase";
 import { getPlanId } from "./planUtils.js";
+
+// Same backend base as App.jsx (newsletter sending, Round 110).
+const API_BASE_URL =
+  (import.meta.env?.VITE_API_BASE_URL ||
+    "https://study-flow-ai-backend.vercel.app").replace(/\/+$/, "");
+
+async function newsletterAuthHeaders() {
+  const fb = await getFirebase();
+  const token = await fb.getIdToken(fb.auth.currentUser);
+  return { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+}
 
 // --------------------------------------------------------
 // PLANS
@@ -391,6 +402,64 @@ export function SettingsPage({ user, currentPlan, onBack, onViewPlans, onSignOut
     (provider) => provider?.providerId === "google.com"
   );
 
+  // Round 110: newsletter sending (owner only — the backend enforces
+  // this too; hiding the section just keeps Settings tidy for others).
+  const isOwner = (user?.email || "").trim().toLowerCase() === "0562talha@gmail.com";
+  const [nlSubject, setNlSubject] = useState("");
+  const [nlBody, setNlBody] = useState("");
+  const [nlCount, setNlCount] = useState(null);
+  const [nlStep, setNlStep] = useState("idle"); // idle | confirm | sending
+  const [nlMessage, setNlMessage] = useState("");
+  const [nlError, setNlError] = useState("");
+
+  useEffect(() => {
+    if (!isOwner) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        const headers = await newsletterAuthHeaders();
+        const response = await fetch(`${API_BASE_URL}/api/newsletter/subscribers`, { headers });
+        const data = await response.json().catch(() => ({}));
+        if (!cancelled && response.ok && typeof data.count === "number") {
+          setNlCount(data.count);
+        }
+      } catch {
+        // The count is a nicety; the send endpoint reports real numbers.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwner]);
+
+  const sendNewsletter = async () => {
+    setNlStep("sending");
+    setNlMessage("");
+    setNlError("");
+    try {
+      const headers = await newsletterAuthHeaders();
+      const response = await fetch(`${API_BASE_URL}/api/newsletter/send`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ subject: nlSubject.trim(), body: nlBody.trim() }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || `Request failed (${response.status}).`);
+      }
+      setNlMessage(data.message || "Newsletter sent.");
+      if (data.errors?.length) setNlError(data.errors.join(" · "));
+      if (data.sent > 0) {
+        setNlSubject("");
+        setNlBody("");
+      }
+    } catch (error) {
+      setNlError(error.message || "Could not send the newsletter.");
+    } finally {
+      setNlStep("idle");
+    }
+  };
+
   const saveDisplayName = async (event) => {
     const fb = await getFirebase();
     event.preventDefault();
@@ -537,6 +606,79 @@ export function SettingsPage({ user, currentPlan, onBack, onViewPlans, onSignOut
           View plans
         </button>
       </section>
+
+      {isOwner && (
+        <section className="sf2-settings-section">
+          <h2>Newsletter</h2>
+          <p>
+            Email everyone who subscribed on the welcome page
+            {nlCount !== null ? (
+              <> — <strong>{nlCount}</strong> subscriber{nlCount === 1 ? "" : "s"} right now</>
+            ) : (
+              ""
+            )}
+            . Each email includes an unsubscribe link.
+          </p>
+          <form
+            className="sf2-newsletter-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setNlMessage("");
+              setNlError("");
+              setNlStep("confirm");
+            }}
+          >
+            <label>
+              Subject
+              <input
+                type="text"
+                value={nlSubject}
+                onChange={(event) => setNlSubject(event.target.value)}
+                placeholder="Study tips for exam week"
+                maxLength={200}
+                required
+              />
+            </label>
+            <label>
+              Message
+              <textarea
+                value={nlBody}
+                onChange={(event) => setNlBody(event.target.value)}
+                placeholder={"Hi!\n\nHere is this week's study tip…"}
+                maxLength={20000}
+                required
+              />
+            </label>
+            {nlStep === "confirm" ? (
+              <div>
+                <p>
+                  Send this to{" "}
+                  {nlCount !== null
+                    ? `${nlCount} subscriber${nlCount === 1 ? "" : "s"}`
+                    : "all subscribers"}{" "}
+                  now?
+                </p>
+                <button type="button" className="sf2-primary-button" onClick={sendNewsletter}>
+                  Yes, send it
+                </button>{" "}
+                <button
+                  type="button"
+                  className="sf2-secondary-button"
+                  onClick={() => setNlStep("idle")}
+                >
+                  Not yet
+                </button>
+              </div>
+            ) : (
+              <button type="submit" className="sf2-primary-button" disabled={nlStep === "sending"}>
+                {nlStep === "sending" ? "Sending…" : "Send newsletter"}
+              </button>
+            )}
+          </form>
+          {nlMessage && <p role="status" className="sf2-settings-message">{nlMessage}</p>}
+          {nlError && <p role="alert" className="sf2-error">{nlError}</p>}
+        </section>
+      )}
 
       <section className="sf2-settings-section">
         <h2>Sign out</h2>

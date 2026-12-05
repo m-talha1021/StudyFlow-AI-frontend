@@ -10560,6 +10560,10 @@ section.result-section,
 .sf2-settings-section p { line-height: 1.7; opacity: 0.92; }
 .sf2-settings-email { margin: 0 0 14px; }
 .sf2-settings-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.sf2-newsletter-form { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.sf2-newsletter-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; width: 100%; }
+.sf2-newsletter-form input, .sf2-newsletter-form textarea { padding: 11px 12px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 400; background: #fff; border: 1px solid #cbd5e1; color: #0f172a; }
+.sf2-newsletter-form textarea { min-height: 140px; resize: vertical; }
 .sf2-settings-form label, .sf2-delete-confirm label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; flex: 1; min-width: 220px; }
 .sf2-settings-form input, .sf2-delete-confirm input { padding: 11px 12px; border-radius: 10px; font-size: 15px; }
 .sf2-settings-message { margin-top: 12px; color: #86efac; }
