@@ -56,6 +56,57 @@
       }
     </script>
 
+    <!-- Structured data: FAQ — must match the visible FAQ on the welcome
+         page word for word (Round 105). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is StudyQue?",
+            "acceptedAnswer": { "@type": "Answer", "text": "StudyQue turns your lectures and notes into study material — summaries, quizzes, flashcards, mind maps and practice tests — so you can revise faster." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is StudyQue free?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. StudyQue is free to use, with daily limits on the Free plan (5 AI generations and 20 transcription minutes a day). A Pro plan with higher limits is coming soon." }
+          },
+          {
+            "@type": "Question",
+            "name": "How does it turn my lecture into study material?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Paste your notes, upload a file, or transcribe a recording. Pick a tool — Summary, Quiz, Flashcards, Mind Map or Test — and the AI builds it from your material in about a minute." }
+          },
+          {
+            "@type": "Question",
+            "name": "What can I upload?",
+            "acceptedAnswer": { "@type": "Answer", "text": "You can paste text, upload PDF, DOCX, PPTX or image files, or transcribe an audio or video lecture." }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens to my uploads?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Your files and generated results are saved to your own account only. Nothing is public unless you share it with a link, and you can delete saved results any time." }
+          },
+          {
+            "@type": "Question",
+            "name": "Which languages are supported?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Summaries and explanations work in English, Urdu and Arabic." }
+          },
+          {
+            "@type": "Question",
+            "name": "How long can a lecture recording be?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Lecture transcription supports files up to 100 MB, and long recordings are split automatically." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I delete my account and my data?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Go to Settings and choose Delete account — it removes your account and your saved study content." }
+          }
+        ]
+      }
+    </script>
+
     <!-- Theme: set data-theme before first paint so a saved dark mode
          never flashes white on reload. Mirrors the "sf-theme" key
          used by the App (localStorage, falls back to light). -->

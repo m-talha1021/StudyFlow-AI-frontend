@@ -9,6 +9,12 @@
   </url>
 
   <url>
+    <loc>https://study-flow-ai-lac.vercel.app/?page=plans</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
     <loc>https://study-flow-ai-lac.vercel.app/?page=privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
