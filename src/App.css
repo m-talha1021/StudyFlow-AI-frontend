@@ -13175,8 +13175,9 @@ footer.rich-footer h3 {
 }
 .rich-footer-grid {
   display: grid;
-  grid-template-columns: minmax(240px, 1.5fr) repeat(3, 1fr);
-  gap: 40px;
+  grid-template-columns: minmax(240px, 340px) 170px 130px 150px;
+  justify-content: center;
+  gap: 28px;
   max-width: 1200px;
   margin: 0 auto;
   /* ROUND 80: shorter main footer section — top 48px -> 24px,
