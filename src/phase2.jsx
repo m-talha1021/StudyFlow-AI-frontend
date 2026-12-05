@@ -15,7 +15,7 @@ import { getPlanId } from "./planUtils.js";
 // Same backend base as App.jsx (newsletter sending, Round 110).
 const API_BASE_URL =
   (import.meta.env?.VITE_API_BASE_URL ||
-    "https://study-flow-ai-backend.vercel.app").replace(/\/+$/, "");
+    "https://studyque-backend.vercel.app").replace(/\/+$/, "");
 
 async function newsletterAuthHeaders() {
   const fb = await getFirebase();

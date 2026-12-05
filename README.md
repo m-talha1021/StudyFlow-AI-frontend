@@ -58,7 +58,7 @@ because they are read by the browser bundle.
 | `VITE_FIREBASE_STORAGE_BUCKET` | No | Firebase storage bucket |
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | No | Firebase messaging sender ID |
 | `VITE_FIREBASE_APP_ID` | Yes | Firebase app ID |
-| `VITE_API_BASE_URL` | No | Backend API base URL (defaults to https://study-flow-ai-backend.vercel.app) |
+| `VITE_API_BASE_URL` | No | Backend API base URL (defaults to https://studyque-backend.vercel.app) |
 | `VITE_GA_MEASUREMENT_ID` | No | Google Analytics 4 measurement ID (e.g. `G-XXXXXXX`). Analytics is a no-op when unset. |
 
 If any required Firebase variable is missing, the app shows a

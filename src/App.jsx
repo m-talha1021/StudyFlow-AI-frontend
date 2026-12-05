@@ -63,7 +63,7 @@ function LazyPageFallback() {
 
 const API_BASE_URL =
   (import.meta.env?.VITE_API_BASE_URL ||
-    "https://study-flow-ai-backend.vercel.app").replace(/\/+$/, "");
+    "https://studyque-backend.vercel.app").replace(/\/+$/, "");
 
 // ========================================================
 // API HELPER
