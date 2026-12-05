@@ -13459,30 +13459,75 @@ html body .auth-shell .lp-cta button { margin-top: 10px; padding: 14px 28px; bor
   margin: 0 auto;
 }
 .lp-testimonials-grid figure {
+  position: relative;
+  overflow: hidden;
   margin: 0;
-  padding: 22px 20px;
+  padding: 26px 22px 22px;
   border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  border-radius: 18px;
   background: #ffffff;
-  box-shadow: 0 8px 24px -18px rgba(30, 27, 75, 0.25);
+  box-shadow: 0 10px 28px -20px rgba(30, 27, 75, 0.35);
   text-align: left;
+  transition: transform var(--sf-ease, 200ms ease), box-shadow var(--sf-ease, 200ms ease);
+}
+.lp-testimonials-grid figure::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed);
+}
+.lp-testimonials-grid figure:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 36px -20px rgba(30, 27, 75, 0.45);
+}
+.lp-testimonial-stars {
+  margin-bottom: 12px;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: #f59e0b;
 }
 .lp-testimonials-grid blockquote {
-  margin: 0 0 14px;
-  font-size: 15px;
+  margin: 0 0 18px;
+  font-size: 16px;
   line-height: 1.65;
-  color: #334155;
+  color: #1e293b;
 }
 .lp-testimonials-grid figcaption {
-  font-size: 14px;
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lp-testimonial-avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff;
+  /* !important: the broad ".auth-shell .lp :is(p, li, small, span)"
+     text-fill rule (0,2,3) beats this single class otherwise. */
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 17px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lp-testimonial-who {
+  display: flex;
+  flex-direction: column;
+}
+.lp-testimonial-who strong {
+  font-size: 15px;
   color: #0f172a;
 }
-.lp-testimonials-grid figcaption span {
-  display: block;
-  font-weight: 400;
+.lp-testimonial-who span {
   font-size: 13px;
   color: #64748b;
+  -webkit-text-fill-color: #64748b !important;
 }
 .lp-newsletter {
   text-align: center;
@@ -13554,13 +13599,14 @@ html[data-theme="dark"] .lp-testimonials-grid figure {
   border-color: #334155;
 }
 html[data-theme="dark"] .lp-testimonials-grid blockquote {
-  color: #cbd5e1;
+  color: #e2e8f0;
 }
-html[data-theme="dark"] .lp-testimonials-grid figcaption {
+html[data-theme="dark"] .lp-testimonial-who strong {
   color: #f8fafc;
 }
-html[data-theme="dark"] .lp-testimonials-grid figcaption span {
+html[data-theme="dark"] .lp-testimonial-who span {
   color: #94a3b8;
+  -webkit-text-fill-color: #94a3b8 !important;
 }
 html[data-theme="dark"] .lp-newsletter-form input {
   background: #1e293b;

@@ -650,9 +650,9 @@ const FAQ_ITEMS = [
 // drafts written by Muse at Muhammad's request — replace them with
 // real words from real users as soon as he has them.
 const TESTIMONIALS = [
-  ["I used to spend a whole evening turning one lecture into notes. Now I get a summary and flashcards in a minute and actually revise.", "Ayesha", "MBBS student"],
+  ["I used to spend a whole evening turning one lecture into notes. Now I get a summary and flashcards in a minute and actually revise.", "Ahmed", "MBBS student"],
   ["The quiz mode is what got me through finals. It asks the kind of questions our teachers ask.", "Bilal", "Computer Science student"],
-  ["I record my lectures, upload them, and get clean notes in English and Urdu. It just works.", "Fatima", "A-levels student"],
+  ["I record my lectures, upload them, and get clean notes in English and Urdu. It just works.", "Hamza", "A-levels student"],
 ];
 
 // Round 100: headings in generated text render bold. The backend tells
@@ -810,7 +810,7 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
 
       <main className="lp">
         <section className="lp-hero">
-          <div className="lp-badge">✦ AI-powered learning</div>
+          <div className="lp-badge">✦ StudyQue AI Learning</div>
           <div className="lp-hero-grid">
           <div className="lp-copy">
             <h1>
@@ -907,10 +907,14 @@ function WelcomePage({ onLogin, onSignup, onPrivacy, onTerms, onFeedback, onPlan
           <div className="lp-testimonials-grid">
             {TESTIMONIALS.map(([quote, name, role]) => (
               <figure key={name}>
+                <div className="lp-testimonial-stars" aria-label="5 out of 5 stars">★★★★★</div>
                 <blockquote>“{quote}”</blockquote>
                 <figcaption>
-                  {name}
-                  <span>{role}</span>
+                  <span className="lp-testimonial-avatar" aria-hidden="true">{name[0]}</span>
+                  <span className="lp-testimonial-who">
+                    <strong>{name}</strong>
+                    <span>{role}</span>
+                  </span>
                 </figcaption>
               </figure>
             ))}
